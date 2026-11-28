@@ -686,6 +686,7 @@ Mốc đối chiếu cho lần rà sau. Rà lại **mỗi quý** hoặc **mỗi 
 | **Uptime Kuma** (Pi VN `100.105.36.109:3001`) | Admin `namdo`, **bật 2FA**. **Không lưu tài khoản Kuma trên server** (`~/.config/kuma.env` chỉ có `KUMA_PUSH_TOKEN`) | Mọi thay đổi Kuma do chủ nhà làm qua UI. Monitor mới phải được thêm vào Status Page **Home Lab** (slug `homelab`), vì widget Homepage chỉ đếm monitor trong trang đó. Tailscale SSH vào Pi ở chế độ *check*: phải xác nhận qua `login.tailscale.com` |
 | **Healthchecks** (healthchecks.io) | 10 check, tz Australia/Melbourne. Link ping ở `~/.config/healthchecks-pings.env` (600), key API ở `~/.config/healthchecks.env` (600), Homepage dùng key **read-only** | Gắn job: `~/scripts/hc_run.sh HC_PING_<TÊN> -- <lệnh>`. `hc_run.sh` gửi `/start`, không export link ping sang job con, và URL không xuất hiện trong `ps`. Job theo dõi chỉ báo **liveness** (fail khi crash hoặc Traceback), riêng `secret-scan-weekly` fail khi có phát hiện |
 | **Git và quét bí mật** | Hook pre-commit/post-commit quét bí mật (fail-closed) và **chặn file > 5 MB** ở `~/scripts`, `~/.hermes/scripts`, `~/.hermes/skills`, `~/projects/heomoi-homelab`. Quét toàn bộ hằng tuần (CN 09:00) | Cấm `--no-verify`. Báo nhầm thì **sửa nội dung** (ví dụ ghép chuỗi trong test), **không** thêm allowlist hay nới luật. `~/.hermes/skills` là repo chỉ local |
+| **ha-fusion :5050** | `~/projects/ha-fusion`, image `ghcr.io/knowald/ha-fusion` **khoá theo digest** trong compose, `HASS_URL` nội bộ | Dự án nhỏ, một người duy trì: chỉ nâng cấp khi chủ động (đọc changelog, kéo bản mới, ghi digest mới). Mỗi trình duyệt phải đăng nhập HA. Dashboard thẻ trong HA (`dashboard-nha`) giữ làm dự phòng |
 | **Bản clone repo này trên server** | `~/projects/heomoi-homelab`: cập nhật bằng `git pull` (merge, `pull.rebase=false`). Server **không có và không được có** quyền push GitHub | Tài liệu thực hiện của Hermes ở `home-devices/EXECUTION-LOG.md`. Nhánh `hermes-backup-20261128` giữ 12 commit cũ. `compose/.env` không track |
 
 **Phân vai giám sát:**
@@ -709,6 +710,7 @@ Mốc đối chiếu cho lần rà sau. Rà lại **mỗi quý** hoặc **mỗi 
 | 5353/udp, UDP cao | HA / matter-server (mDNS, Matter) | mọi interface | — | Giữ |
 | 8081/tcp | finance-dashboard | mọi interface | basic auth (HTTP) | Giữ, có thể chuyển sang chỉ Tailscale |
 | 8082/tcp | Dozzle | LAN + Tailscale | **có** (từ 28/11) | Giữ |
+| 5050/tcp | ha-fusion (dashboard HA) | LAN + Tailscale | đăng nhập HA (kiểm 28/11, cửa sổ ẩn danh) | Giữ. Image khoá theo digest; nâng cấp chủ động. Layout (`data/dashboard.yaml`) có thể không được bảo vệ ở phía server — chỉ là bố cục, không điều khiển được thiết bị |
 | 8083/tcp | calibre-web | mọi interface | mật khẩu mặc định | Chấp nhận (9.4) |
 | 8090/tcp | Beszel hub | LAN + Tailscale | có | Giữ |
 | 8123/tcp | Home Assistant | mọi interface | có | Giữ (HomeKit và app cần LAN) |

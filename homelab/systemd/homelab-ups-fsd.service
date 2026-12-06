@@ -5,4 +5,4 @@ Description=Homelab: mất điện kéo dài — dừng container, gỡ NFS, g�
 Type=oneshot
 ExecStartPre=/bin/rm -f /run/nut/homelab-fsd-request
 ExecStart=/opt/homelab/bin/nut-shutdown.sh fsd
-TimeoutStartSec=600
+TimeoutStartSec=900

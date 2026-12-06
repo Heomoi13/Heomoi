@@ -312,12 +312,15 @@ sudo systemctl enable --now homelab-ups-fsd.path
 upsc ups@localhost | grep -E 'ups.status|battery.charge|battery.runtime|ups.load|ups.model'   # ups.status = OL
 ```
 
-**2.3 👤 NAS làm NUT secondary (UGOS → Control Panel → Hardware & Power → tab UPS):**
-- Bật UPS → chọn **UPS mạng / Network UPS (NUT)** → máy chủ `192.168.0.88`, user `monuser`,
-  mật khẩu xem bằng `sudo grep -A1 '\[monuser\]' /etc/nut/upsd.users` (đọc trên màn hình, không gửi vào chat).
-- Hành động khi UPS báo tắt: **tắt NAS** (hoặc "Safe mode/Shut down").
-- UGOS chỉ cho tên/mật khẩu cố định → sửa `[monuser]` trong `/etc/nut/upsd.users` cho khớp, `sudo systemctl restart nut-server`.
-- UGOS không có NUT client → NAS chỉ còn tự bật lại sau mất điện; ghi chú lại, server vẫn tắt an toàn.
+**2.3 👤 NAS (UGOS → Control Panel → Hardware & Power → tab UPS):**
+- UPS type: **Network UPS slave** · NUT host IP `192.168.0.88` · port `3493`.
+- Protection mode: **Auto shutdown** · Waiting time: **Custom 5 min** (không chọn "Execute now" — chớp điện vài giây cũng tắt NAS).
+- UGOS **không có ô user/mật khẩu và không đăng nhập NUT**: nó chỉ đọc trạng thái của UPS tên cố định **`ups0`**
+  (bắt gói tin 06/12: `LIST VAR ups0`). Vì vậy `ups.conf` có thêm `[ups0]` = `dummy-ups` chuyển tiếp từ `ups@localhost`,
+  và NAS **không nhận FSD** — nó tự tắt sau 5 phút chạy pin. `upsc -c` sẽ **không** liệt kê NAS; đó là bình thường.
+- Vì NAS không nhận FSD, `nut-shutdown.sh fsd` có **bước 4: chờ NAS tắt hẳn** (ping mất 3 lần, tối đa 420 s) rồi mới tắt server,
+  để UPS không cắt điện ổ cắm khi NAS đang tắt dở. Có điện lại trong lúc chờ mà NAS vẫn chạy → huỷ tắt, **khởi động lại server**.
+- Kiểm: bấm **Check connection** trong UGOS → thành công; trên server `upsc ups0@localhost ups.status` = `OL`.
 
 **2.4 🤖 Kiểm tra không tắt thật:**
 
@@ -325,13 +328,13 @@ upsc ups@localhost | grep -E 'ups.status|battery.charge|battery.runtime|ups.load
 sudo /opt/homelab/bin/homelab-ops.sh ups-status
 sudo /opt/homelab/bin/homelab-ops.sh ups-dry-run       # in đủ 4 bước, không làm gì
 sudo -u nut /opt/homelab/bin/nut-upssched-cmd.sh notify_online   # phải nhận Telegram từ bot cảnh báo
-upsc -c ups@localhost                                  # thấy 2 client: localhost và 192.168.1.123 (NAS)
+upsc ups0@localhost ups.status                         # OL — bản phản chiếu cho UGOS
 ```
 
 ⛔ **CỔNG 2a — 👤 thử mất điện ngắn:** rút điện UPS 1 phút → Telegram "⚡ Mất điện", cắm lại → "✅ Có điện lại". Không gì tắt.
 
 ⛔ **CỔNG 2b — 👤 thử thật toàn bộ** (buổi tối rảnh, báo cả nhà mất Internet/Immich ~10 phút):
-rút điện UPS và **để rút**: sau 3 phút → container dừng, NFS gỡ → NAS tắt → server tắt → ~60 s sau UPS cắt ổ cắm.
+rút điện UPS và **để rút**: 3 phút → container dừng, NFS gỡ → ~5 phút NAS tự tắt → server thấy NAS tắt → server tắt → ~60 s sau UPS cắt ổ cắm.
 Cắm điện lại → ~2 phút sau ổ cắm có điện → NAS + server tự lên → kiểm `cutover.sh status`, `docker ps`, Immich, camera.
 Không qua 2b thì chưa tin được UPS. Không lên lại sau khi có điện → kiểm BIOS "After Power Loss" và `offdelay/ondelay`.
 

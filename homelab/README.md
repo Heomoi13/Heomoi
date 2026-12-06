@@ -270,9 +270,9 @@ Mất điện ──▶ upssched đếm 3 phút ──(có điện lại → hu�
   nut-upssched-cmd.sh (user nut) tạo /run/nut/homelab-fsd-request
                      ▼
   homelab-ups-fsd.path → homelab-ups-fsd.service (root): nut-shutdown.sh fsd
-     1. cờ /run/homelab-maintenance   2. dừng mọi container   3. gỡ NFS   4. upsmon -c fsd
-                     ▼
-  NAS (NUT secondary qua mạng) nhận FSD → tự tắt → ngắt kết nối NUT
+     1. cờ /run/homelab-maintenance   2. dừng mọi container   3. gỡ NFS
+     4. chờ NAS tắt hẳn (UGOS đọc "ups0", tự tắt sau 5 phút chạy pin; ping mất 3 lần, tối đa 420 s)
+     5. upsmon -c fsd
                      ▼
   server: SHUTDOWNCMD = nut-shutdown.sh final → tắt
                      ▼

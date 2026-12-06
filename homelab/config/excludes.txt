@@ -5,3 +5,8 @@
 @eaDir
 [#]recycle
 .@__thumb
+[#]snapshots
+@snapshots
+@GMT-*
+.DS_Store
+._*

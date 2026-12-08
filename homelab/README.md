@@ -313,6 +313,7 @@ sudo sh -c 'grep -E "^TELEGRAM_(BOT_TOKEN|CHAT_ID)=" /etc/homelab/secrets.env > 
 sudo chown root:nut /etc/homelab/telegram.env && sudo chmod 640 /etc/homelab/telegram.env && sudo chmod 711 /etc/homelab
 sudo systemctl restart nut-driver.target nut-server nut-monitor
 sudo systemctl enable --now homelab-ups-fsd.path
+sudo systemctl enable homelab-ups-restore.service           # bật lại container sau khi mất điện (xem 2.5)
 upsc ups@localhost | grep -E 'ups.status|battery.charge|battery.runtime|ups.load|ups.model'   # ups.status = OL
 ```
 
@@ -341,6 +342,14 @@ upsc ups0@localhost ups.status                         # OL — bản phản chi
 rút điện UPS và **để rút**: 3 phút → container dừng, NFS gỡ → ~5 phút NAS tự tắt → server thấy NAS tắt → server tắt → ~60 s sau UPS cắt ổ cắm.
 Cắm điện lại → ~2 phút sau ổ cắm có điện → NAS + server tự lên → kiểm `cutover.sh status`, `docker ps`, Immich, camera.
 Không qua 2b thì chưa tin được UPS. Không lên lại sau khi có điện → kiểm BIOS "After Power Loss" và `offdelay/ondelay`.
+
+**2.5 Bật lại container sau mất điện** (bài học cổng 2b, 08/12/2026): `docker stop` đánh dấu container là "do người dừng",
+nên container `restart: unless-stopped` **không tự lên** sau khi server khởi động lại (lần thử: 20/24 container nằm im).
+`nut-shutdown.sh` ghi danh sách container đang chạy vào `/var/lib/homelab/ups-stopped-containers` (600) trước khi dừng;
+`homelab-ups-restore.service` lúc khởi động chờ NFS tối đa 5 phút rồi `docker start` đúng danh sách đó, báo Telegram, đổi tên file thành `.done-…`.
+Có cờ bảo trì thì không bật, chỉ báo. Xem log: `sudo /opt/homelab/bin/homelab-ops.sh logs ups-restore`.
+Cũng ở bước 3: dừng các dịch vụ host trong `CUTOVER_STOP_SERVICES` (Samba, cron) trước khi gỡ NFS — lần thử `/srv/nas` báo "device is busy";
+nếu vẫn bận, log ghi tiến trình còn giữ (`fuser -vm`) rồi mới gỡ kiểu lazy.
 
 **Gỡ bỏ:** `sudo systemctl disable --now homelab-ups-fsd.path nut-monitor` (server vẫn chạy bình thường, chỉ mất tự tắt).
 

@@ -51,9 +51,9 @@ case $cmd in
   ups-status) upsc ups@localhost 2>&1 | grep -E 'battery\.(charge|runtime)|ups\.(status|load)' ;;
   ups-dry-run) "$BIN/nut-shutdown.sh" fsd --dry-run ;;
   logs)
-    case $arg in seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill)
+    case $arg in seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill|ups-fsd|ups-restore)
       journalctl -u "homelab-$arg.service" -n 80 --no-pager ;;
-    *) die "logs seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill" ;; esac ;;
+    *) die "logs seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill|ups-fsd|ups-restore" ;; esac ;;
   timers) systemctl list-timers 'homelab-*' --all --no-pager ;;
   ports)
     # Chỉ đọc. Không in biến môi trường hay cấu hình của dịch vụ.
@@ -77,7 +77,7 @@ Dùng: sudo /opt/homelab/bin/homelab-ops.sh <lệnh>
   nas-precheck before|rebuild|after
   monitor storage|nas-health
   ups-status | ups-dry-run
-  logs <seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill>
+  logs <seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill|ups-fsd|ups-restore>
   timers | ports
 EOF
     ;;

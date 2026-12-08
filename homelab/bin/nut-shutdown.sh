@@ -31,6 +31,7 @@ done
 PRIMARY=${PRIMARY:-/srv/nas}
 NAS_MOUNT=${NAS_MOUNT:-/mnt/nas-data}
 PREPARED=/run/homelab-ups-prepared
+RESTORE_LIST=${HOMELAB_STATE:-/var/lib/homelab}/ups-stopped-containers
 
 do_() { if ((DRY)); then log "[dry-run] $*"; else "$@"; fi; }
 
@@ -42,18 +43,34 @@ prepare() {
   log "Bước 1: đặt cờ bảo trì"
   ((DRY)) || echo "mất điện (UPS) từ $(date '+%F %T')" >/run/homelab-maintenance
 
-  local ids
+  local ids names
   ids=$(docker ps -q 2>/dev/null)
-  log "Bước 2: dừng $(wc -w <<<"$ids") container"
+  names=$(docker ps --format '{{.Names}}' 2>/dev/null)
+  log "Bước 2: dừng $(wc -w <<<"$ids") container (ghi danh sách để bật lại sau khi khởi động)"
+  # docker stop đánh dấu container là "do người dừng" → unless-stopped không tự lên sau reboot.
+  # Ghi danh sách vào ổ (không phải /run) để homelab-ups-restore.service bật lại đúng những container này.
+  if ((!DRY)) && [[ -n $names ]]; then
+    mkdir -p "$HOMELAB_STATE"
+    printf '%s\n' "$names" >"$RESTORE_LIST"
+    chmod 600 "$RESTORE_LIST"
+  fi
   # shellcheck disable=SC2086
   [[ -n $ids ]] && do_ timeout 150 docker stop -t 60 $ids >/dev/null
 
-  log "Bước 3: gỡ NFS"
+  log "Bước 3: dừng dịch vụ host giữ NFS (${CUTOVER_STOP_SERVICES:-không có}), gỡ NFS"
+  local s
+  for s in ${CUTOVER_STOP_SERVICES:-}; do
+    do_ timeout 30 systemctl stop "$s"
+  done
   do_ sync
   local m
   for m in "$PRIMARY" "$NAS_MOUNT"; do
     if timeout 10 mountpoint -q "$m" 2>/dev/null; then
-      do_ timeout 30 umount "$m" || do_ umount -l "$m"
+      if ! do_ timeout 30 umount "$m"; then
+        log "umount $m báo bận — tiến trình còn giữ:"
+        fuser -vm "$m" 2>&1 | head -15 | while IFS= read -r l; do log "  $l"; done
+        do_ umount -l "$m"
+      fi
     fi
   done
   ((DRY)) || touch "$PREPARED"

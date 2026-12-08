@@ -110,6 +110,7 @@ homelab/
 | 5 | restic + snapshot + giám sát | 👤 + 🤖 | Sau GĐ4 ≥ 14 ngày | Không |
 | 6 | Thay ổ WD Red **thứ hai** | 👤 + 🤖 | 2–3 tháng sau GĐ3 | Không |
 | 7 | Diễn tập khôi phục | 🤖 tự động | Mỗi quý | Không |
+| 8–14 | Lộ trình sau GĐ5: thử mất điện thật, cập nhật an toàn, tách mạng IoT, vận hành, backup ngoài nhà, thay ổ, đăng nhập chung | 👤 + 🤖 | Xem [`ROADMAP.md`](ROADMAP.md) | Tuỳ việc |
 
 ---
 

@@ -1,0 +1,195 @@
+# Lộ trình cải thiện homelab — sau Giai đoạn 5 (GĐ8 → GĐ14)
+
+Soạn 08/12/2026. Áp dụng các quy tắc chung của `README.md`, mục 2:
+- 👤 là chủ nhà làm, 🤖 là Hermes làm;
+- ⛔ là cổng chờ chủ nhà xác nhận bằng lời;
+- lệnh sudo chỉ chạy qua `homelab-ops.sh` hoặc do chủ nhà tự chạy;
+- không in bí mật.
+
+**Repo này public**: không ghi mật khẩu, token, link ping hay vị trí camera vào file này.
+
+## 0. Điểm xuất phát (khi xong GĐ5)
+
+| Đã có | Còn thiếu |
+|---|---|
+| Dữ liệu gốc trên NAS RAID1, snapshot UGOS mỗi giờ (giữ 3 ngày) | **Mọi bản sao đều ở trong nhà** |
+| restic: HDD 3TB trong server + Mac mini | Hai ổ WD Red **khoảng 6 năm tuổi, cùng lô** |
+| UPS + NUT, tắt có thứ tự (chờ NAS tắt rồi mới tắt server) | **Chưa thử mất điện thật** (cổng 2b) |
+| Healthchecks, Kuma, Beszel, Telegram, tự kiểm của Hermes | Chưa có tài liệu "dựng lại server từ đầu" |
+| SSH chỉ dùng key, Dozzle có đăng nhập, khoá Immich quyền tối thiểu | Camera/IoT dùng chung mạng với server; UFW tắt |
+| Claude Code chẩn đoán lỗi ở chế độ chỉ đọc (giai đoạn 1) | Container dùng `:latest`; Ubuntu chưa tự cài bản vá bảo mật |
+
+## 1. Thứ tự đề xuất
+
+Việc **miễn phí** làm trước, việc **tốn tiền** sau.
+
+| GĐ | Nội dung | Chi phí | Thời gian chủ nhà | Khi nào |
+|---|---|---|---|---|
+| 8 | Thử mất điện thật (2b) + runbook dựng lại server | $0 | 15 phút + đọc runbook | Ngay sau GĐ5 |
+| 9 | Cập nhật bảo mật tự động + khoá phiên bản container | $0 | ~30 phút | Tuần sau GĐ8 |
+| 10 | Tách mạng IoT trên Deco + bật UFW | $0 | 1–2 giờ | Sau GĐ9 |
+| 11 | Vận hành gọn: rà job Hermes, bộ nhớ, chẩn đoán giai đoạn 2, scrub Btrfs | $0 | ~1 giờ rải rác | Song song |
+| 12 | Backup ngoài nhà (restic → Backblaze B2) | ~US$4–5/tháng | ~30 phút | Khi sẵn sàng chi |
+| 13 | Thay 2 ổ WD Red (= GĐ3 và GĐ6 trong README) | ~A$400–500 cho 2 ổ | 2 buổi, cách nhau 2–3 tháng | Càng sớm càng tốt |
+| 14 | (Tuỳ chọn) Cổng đăng nhập chung có HTTPS cho các dịch vụ web | $0 | 2–3 giờ | Khi rảnh |
+
+Nếu một ổ WD Red **báo lỗi SMART** (ID 5/197/198 tăng) hoặc **RAID degraded**, thì **nhảy thẳng tới GĐ13**, bỏ qua thứ tự trên.
+
+---
+
+## GĐ8 — Chứng minh hệ thống tự phục hồi được
+
+**Vì sao:** NAS tự tắt theo `ups0`, server chờ NAS tắt, và cả hai tự bật lại (phụ thuộc BIOS "After Power Loss") **chưa từng chạy thật**. Nếu không thử, lần mất điện thật đầu tiên chính là lần thử.
+
+**8.1 👤 Cổng 2b**: thử theo đúng quy trình ở README GĐ2. Chọn buổi tối rảnh, báo trước cả nhà mất mạng khoảng 15 phút. Kết quả mong đợi theo dòng thời gian:
+
+| Thời điểm | Sự kiện |
+|---|---|
+| Phút 0 | Telegram báo "⚡ Mất điện" |
+| Phút 3 | Container dừng, gỡ NFS |
+| Phút 5–6 | NAS tắt |
+| Sau khi NAS tắt | Server tắt |
+| Khoảng 1 phút sau | UPS cắt ổ cắm |
+| Cắm điện lại | Khoảng 2 phút sau ổ cắm có điện, NAS và server tự lên |
+
+🤖 Sau khi mọi thứ lên lại, kiểm tra:
+- `cutover.sh status`, `docker ps` (đủ container);
+- Immich, Home Assistant, camera;
+- Healthchecks;
+- log `homelab-ups-fsd.service`, ghi thời điểm từng bước vào EXECUTION-LOG.
+
+Hỏng bước nào → sửa → thử lại. Server không tự lên → vào BIOS bật *After Power Loss = Power On*.
+
+**8.2 🤖 Runbook "dựng lại server từ đầu"** (`homelab/RUNBOOK-DR.md`). Tình huống: SSD server chết, hoặc phải thay máy. Gồm:
+- thứ tự cài lại: Ubuntu → Docker → Tailscale → NFS mount → `install.sh` → secrets → khôi phục restic → compose từng dịch vụ;
+- **danh sách bí mật cần có và nơi chủ nhà cất chúng**: chỉ ghi tên, không ghi giá trị;
+- dịch vụ nào khôi phục từ đâu (Postgres dump, HA backup, config trong `~/projects`);
+- thời gian ước tính, và cách kiểm từng dịch vụ đã sống lại.
+
+⛔ 👤 Đọc runbook và xác nhận mọi bí mật trong danh sách **đều có bản ở ngoài server** (Passwords, giấy).
+
+**Xong khi:** 2b đạt, runbook có trong repo, danh sách bí mật đã đủ.
+
+---
+
+## GĐ9 — Cập nhật an toàn
+
+**Vì sao:** khoảng 86 gói Ubuntu chưa cập nhật. Các container `:latest` có thể kéo bản lỗi, hoặc bản bị chèn mã, mỗi lần tạo lại.
+
+**9.1 👤 Bản vá bảo mật Ubuntu tự động** (`unattended-upgrades`):
+- chỉ nguồn `-security`;
+- cài lúc 04:00;
+- **không tự khởi động lại**. Khi cần khởi động lại, Hermes báo Telegram, chủ nhà chọn giờ.
+
+🤖 Thêm vào tự kiểm tuần: số gói chờ cập nhật, và cờ `/var/run/reboot-required`.
+
+**9.2 🤖 Khoá phiên bản container.** Liệt kê các container đang dùng `:latest` hoặc không ghi tag, rồi đổi sang **tag cụ thể hoặc digest** (giống cách đã làm với ha-fusion). Mỗi stack 1 commit, có kiểm tra sau khi tạo lại.
+
+**9.3 🤖 Báo khi có bản mới** (Diun, hoặc script đọc registry):
+- chỉ **báo** qua Telegram mỗi tuần, kèm link ghi chú phát hành;
+- **không tự nâng cấp**;
+- nâng cấp là việc chủ nhà duyệt từng lần;
+- Immich nâng cấp riêng, đọc kỹ ghi chú phát hành vì hay có thay đổi phá vỡ tương thích.
+
+**Xong khi:** `unattended-upgrades` chạy, 0 container dùng `:latest`, báo cáo bản mới đến mỗi tuần.
+
+---
+
+## GĐ10 — Tách mạng IoT
+
+**Vì sao:** camera, ổ cắm, bóng đèn, loa, Broadlink, hub Meross/Tapo dùng chung mạng với server và NAS. Thiết bị IoT ít được vá, nên một cái bị chiếm là vào thẳng được NAS và server. README mục 9.4 đang **hoãn UFW** chính vì lý do này.
+
+**10.1 🤖 Kiểm kê, chỉ đọc.** Liệt kê thiết bị IoT (IP, MAC, hãng theo OUI tra **cục bộ**), và dịch vụ nào trên server **cần nói chuyện** với chúng: go2rtc ↔ camera (RTSP 554); HA ↔ Sonos, Tapo, Broadlink, Matter; HomeKit (mDNS).
+
+**10.2 👤 Thử trên Deco.** Deco có **mạng IoT riêng** (IoT Network). Bước này rủi ro: HomeKit, AirPlay, Sonos, Matter **cần mDNS cùng mạng**, và Deco có thể chặn chiều IoT → mạng chính.
+
+⛔ **Cổng 10a:** thử **một thiết bị** (ví dụ 1 camera) sang mạng IoT trước. Kiểm tra:
+- go2rtc vẫn lấy được hình;
+- HA vẫn điều khiển được;
+- Apple Home vẫn thấy thiết bị.
+
+Đạt thì chuyển dần từng nhóm. Không đạt thì quay lại và ghi nhận. Khi đó phương án là mua router hoặc switch hỗ trợ VLAN, ghi vào GĐ14.
+
+**10.3 🤖 UFW trên server** (chỉ làm sau khi 10.2 đạt):
+- mặc định chặn chiều vào;
+- mở đúng các cổng trong README 9.3 cho mạng chính và Tailscale;
+- **thêm luật `DOCKER-USER`**, vì cổng Docker publish đi vòng qua UFW;
+- trước khi bật, giữ một phiên SSH mở, và đặt lệnh tự tắt UFW sau 5 phút (`at`) phòng khi tự khoá mình ra ngoài.
+
+🤖 Cập nhật README 9.1, 9.3 và 9.4.
+
+**Xong khi:** IoT ở mạng riêng, mọi tính năng nhà thông minh vẫn chạy, UFW bật và có luật `DOCKER-USER`, rà cổng lại khớp bảng.
+
+---
+
+## GĐ11 — Vận hành gọn
+
+| Việc | Ai | Nội dung |
+|---|---|---|
+| 11.1 Rà job Hermes (khoảng 40 cron) | 🤖 đề xuất, 👤 duyệt | Bảng: job, mục đích, lần chạy gần nhất, có còn cần không. Tắt job thừa (không xoá ngay, để 2 tuần rồi mới xoá) |
+| 11.2 Bộ nhớ Hermes | 🤖 | Bộ nhớ chỉ giữ **quy tắc**. Ghi chú dài hạn chuyển sang skill hoặc file trong `~/.hermes/notes/` (600), bộ nhớ chỉ giữ dòng trỏ tới đó |
+| 11.3 Chẩn đoán giai đoạn 2 | ⛔ 👤 duyệt (khoảng 21/12) | Chỉ bật tự động nếu 2 tuần thủ công cho kết quả đúng và không có khẳng định nào thiếu bằng chứng |
+| 11.4 Scrub Btrfs bằng tay | 🤖 viết hướng dẫn, 👤 chạy | UGOS không tự scrub pool RAID1. **3 tháng một lần** chạy scrub (qua UGOS nếu có nút, hoặc SSH vào NAS), ghi kết quả. Hermes đặt lời nhắc |
+| 11.5 Sức khoẻ SSD server | 🤖 | Thêm vào tự kiểm tuần: % mòn (`smartctl` qua `homelab-ops.sh`), dung lượng còn trống. SSD đang giữ Postgres và HA |
+| 11.6 Dự báo dung lượng | 🤖 | Mỗi tháng: dung lượng NAS, HDD backup và Mac tăng bao nhiêu, ước còn bao lâu thì đầy |
+| 11.7 Việc treo | 👤 / 🤖 | Che token cũ trong `state.db` (quy trình đã duyệt); khoá Composio (chủ nhà quyết); tải lại 27 Live Photo đã cứu vào Immich |
+
+---
+
+## GĐ12 — Backup ngoài nhà (offsite)
+
+**Vì sao:** cháy, trộm, ngập, hoặc ransomware lan qua mạng sẽ làm mất **cả** NAS, HDD lẫn Mac. Quy tắc 3-2-1: 3 bản, 2 loại thiết bị, **1 bản ngoài nhà**.
+
+**Phương án:** thêm đích thứ ba cho restic là **Backblaze B2**:
+- **mã hoá trước khi gửi**, B2 không đọc được dữ liệu;
+- **chỉ phần quan trọng**: ảnh gốc Immich, `share`, dump DB, cấu hình. Không gửi video mã hoá lại, thumbnail, `timemachine`;
+- khoảng 620 GB × US$6/TB/tháng ≈ **US$4–5/tháng**. Tải về khi cần khôi phục có thể tốn thêm phí.
+
+**12.1 👤** Tạo tài khoản B2, tạo bucket **riêng tư**, bật **Object Lock** để chống ransomware xoá backup. Tạo application key **chỉ cho bucket đó**. Cất key vào `/etc/homelab/secrets.env` bằng `read -s`.
+
+**12.2 🤖** Thêm `restic-backup.sh offsite`:
+- timer hằng tuần, hoặc hằng đêm nếu băng thông cho phép;
+- giới hạn tốc độ tải lên để không làm nghẽn mạng nhà;
+- có check Healthchecks riêng.
+
+⛔ **12.3** Lần tải đầu (620 GB) mất vài ngày với tốc độ upload 50 Mbps. Chạy vào ban đêm, bạn duyệt lịch chạy.
+
+**12.4 🤖 Diễn tập khôi phục** từ B2: lấy lại một album nhỏ, so checksum.
+
+**Phương án rẻ hơn** (miễn phí, nhưng thủ công): một ổ USB cất ở nơi khác (công ty, nhà người thân), mỗi tháng mang về cập nhật một lần.
+
+---
+
+## GĐ13 — Thay 2 ổ WD Red
+
+Làm theo **GĐ3 và GĐ6 đã có sẵn trong README**: thay **từng ổ một**, rebuild xong và kiểm tra rồi mới làm ổ thứ hai, cách nhau 2–3 tháng. Mua 2 ổ **khác lô** (hoặc khác hãng cùng dung lượng). Ổ NAS: WD Red Plus hoặc Seagate IronWolf, **CMR**, ≥ 4TB.
+
+Trước mỗi lần thay:
+- backup restic trên **cả 3 đích** đều mới trong vòng 24 giờ;
+- cổng 2b đã đạt, vì rebuild 7–8 giờ cần UPS đáng tin.
+
+---
+
+## GĐ14 — (Tuỳ chọn) Cổng đăng nhập chung có HTTPS
+
+**Vì sao:** các rủi ro đang chấp nhận trong README 9.4 gồm Homepage không đăng nhập, calibre-web mật khẩu mặc định, dashboard tài chính dùng basic auth qua HTTP.
+
+**Phương án:** Caddy (reverse proxy, chứng chỉ HTTPS qua Tailscale hoặc DNS nội bộ) + Authelia (một lần đăng nhập, có 2FA) đứng trước các dịch vụ web. Mỗi dịch vụ chuyển sang chỉ nghe ở 127.0.0.1, đi qua Caddy.
+
+**Đổi lại:** thêm 2 thành phần phải bảo trì, và nếu Caddy chết thì mất truy cập mọi dịch vụ. Chỉ nên làm khi GĐ8–GĐ13 đã xong.
+
+---
+
+## Theo dõi tiến độ
+
+Hermes cập nhật bảng dưới đây sau mỗi việc, kèm commit và ngày. Không đánh dấu xong khi chưa có bằng chứng (log, kết quả kiểm).
+
+| GĐ | Trạng thái | Ngày | Ghi chú |
+|---|---|---|---|
+| 8 | chưa bắt đầu | | |
+| 9 | chưa bắt đầu | | |
+| 10 | chưa bắt đầu | | |
+| 11 | chưa bắt đầu | | |
+| 12 | chưa bắt đầu | | |
+| 13 | chưa bắt đầu | | |
+| 14 | chưa bắt đầu | | |

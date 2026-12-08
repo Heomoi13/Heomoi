@@ -291,6 +291,9 @@ Lần mất điện ngắn (< 3 phút): chỉ có 2 tin Telegram "mất điện"
   Ổ riêng "Surge" ở dưới: **không** dùng cho thiết bị cần chạy khi mất điện.
 - Cáp USB của UPS → **homeserver**.
 - **BIOS server** (Lenovo M700 Tiny): *Power → After Power Loss* = **Power On**. UGOS: *Auto power-on when power is supplied* — đã bật.
+  Không có màn hình: đổi ngay từ Ubuntu qua driver `think-lmi` (đã làm 08/12/2026, trước đó là *Last State* nên server không tự bật ở cổng 2b):
+  `d=/sys/class/firmware-attributes/thinklmi/attributes; echo "Power On" | sudo tee "$d/After Power Loss/current_value"` —
+  áp dụng sau lần khởi động lại kế tiếp (`pending_reboot` = 1). Giữ *Enhanced Power Saving Mode* = **Disabled**.
 - Thử nhanh: rút điện tường của UPS 1–2 phút × 3 lần → server, NAS, Deco **không** tắt/khởi động lại.
   (NAS nguồn gắn trong mà bị tắt → sóng sin mô phỏng không hợp → trả hàng trong hạn đổi trả.)
 

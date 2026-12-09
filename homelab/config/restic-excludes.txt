@@ -1,0 +1,12 @@
+lost+found
+[#]snapshot
+.snapshot
+@eaDir
+[#]recycle
+.@__thumb
+[#]snapshots
+@snapshots
+@GMT-*
+.DS_Store
+._*
+.nas-homelab-sentinel

@@ -46,7 +46,7 @@ dump=$(restic -r "$repo" ls latest "$DUMP_DIR" 2>/dev/null | grep -E "${IMMICH_D
 dump_ok=0
 if [[ -n $dump ]]; then
   restic -r "$repo" dump latest "$dump" >"$work/dump.sql.gz"
-  if gzip -t "$work/dump.sql.gz" && { zcat "$work/dump.sql.gz" || true; } | grep -qm1 'CREATE DATABASE'; then
+  if gzip -t "$work/dump.sql.gz" && { zcat "$work/dump.sql.gz" 2>/dev/null || true; } | grep -qm1 'CREATE DATABASE'; then
     dump_ok=1
     log "✅ Dump DB $(basename "$dump") giải nén được và có CREATE DATABASE"
   fi

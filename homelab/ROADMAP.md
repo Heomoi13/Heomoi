@@ -139,6 +139,7 @@ Hỏng bước nào → sửa → thử lại. Server không tự lên → vào 
 | 11.4 Scrub Btrfs bằng tay | 🤖 viết hướng dẫn, 👤 chạy | UGOS không tự scrub pool RAID1. **3 tháng một lần** chạy scrub (qua UGOS nếu có nút, hoặc SSH vào NAS), ghi kết quả. Hermes đặt lời nhắc |
 | 11.5 Sức khoẻ SSD server | 🤖 | Thêm vào tự kiểm tuần: % mòn (`smartctl` qua `homelab-ops.sh`), dung lượng còn trống. SSD đang giữ Postgres và HA |
 | 11.6 Dự báo dung lượng | 🤖 | Mỗi tháng: dung lượng NAS, HDD backup và Mac tăng bao nhiêu, ước còn bao lâu thì đầy |
+| 11.8 Thu hẹp quyền Docker của Hermes | 🤖 đề xuất, ⛔ 👤 duyệt | `namdo` trong nhóm `docker` = root (21/12: Hermes dùng `docker run -v /etc/...` đọc file root). Phương án: Hermes đi qua docker-socket-proxy chỉ cho phép list/inspect/logs/start/stop/restart, không `create`, không bind-mount; thao tác khác qua verb `homelab-ops.sh`. Trước mắt: quy tắc cấm trong memory |
 | 11.7 Việc treo | 👤 / 🤖 | Che token cũ trong `state.db` (quy trình đã duyệt); khoá Composio (chủ nhà quyết); tải lại 27 Live Photo đã cứu vào Immich |
 
 ---

@@ -37,8 +37,12 @@ load_config() {
     echo "Thiếu $HOMELAB_ETC/homelab.env — chạy install.sh rồi điền cấu hình." >&2
     exit 2
   fi
+  # Unit systemd không có $HOME → restic không tìm được cache, mỗi lần chạy phải đọc lại index/tree từ kho
+  # (chậm, nhất là kho Mac qua SFTP). Đặt cache cố định, chỉ root đọc được.
+  RESTIC_CACHE_DIR=${RESTIC_CACHE_DIR:-/var/cache/homelab-restic}
   mkdir -p "$HOMELAB_STATE" "$HOMELAB_LOG_DIR" 2>/dev/null || true
-  export RESTIC_PASSWORD_FILE
+  (umask 077; mkdir -p "$RESTIC_CACHE_DIR") 2>/dev/null || true
+  export RESTIC_PASSWORD_FILE RESTIC_CACHE_DIR
 }
 
 # Bắt buộc các biến đã được điền (không rỗng, không còn CHANGE_ME).

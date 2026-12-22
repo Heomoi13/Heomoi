@@ -537,6 +537,13 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 
 ## Giai đoạn 5 — Backup restic, snapshot, giám sát
 
+> **Tiến độ (22/12/2026):** 5.1 ✅ (snapshot UGOS hằng giờ, giữ 3 ngày) · 5.3 ✅ cổng 5a 21/12 (ổ 3TB → `/srv/backup`, spindown trong `hdparm.conf`) ·
+> 5.4 ✅ kho local tạo 21/12, snapshot đầu 803 GiB / 3 giờ 37 phút, diễn tập 20/20 file khớp + dump Immich đọc được, mật khẩu restic đã
+> đổi khoá 22/12 (mật khẩu cũ lộ trong chat — đã xoá khỏi kho) và lưu trong trình quản lý mật khẩu, timer 02:30 bật, `HC_BACKUP_LOCAL` có.
+> Còn: 5.5 (Mac, sớm nhất 23/12 sau ≥ 2 đêm ổn, cổng 5c), 5.6 (`HC_MAINTAIN`, `HC_MONITOR`, bật timer bảo trì/giám sát),
+> xoá thư viện Immich cũ trên SSD (`/home/namdo/immich/library/library`, đã loại khỏi backup).
+> Cache restic: `/var/cache/homelab-restic` (unit systemd không có `$HOME`).
+
 **Vì sao:** rsync ghi đè → file hỏng/bị mã hoá sẽ đè lên bản tốt. restic giữ nhiều phiên bản (7 ngày, 4 tuần, 12 tháng),
 loại bỏ dữ liệu trùng (dedup), và kiểm tra được tính toàn vẹn. Snapshot Btrfs trên NAS cho phép lấy lại file xoá nhầm trong vài giây.
 

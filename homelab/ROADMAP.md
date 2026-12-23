@@ -117,11 +117,12 @@ Hỏng bước nào → sửa → thử lại. Server không tự lên → vào 
 - trước khi bật, giữ một phiên SSH mở, và đặt lệnh tự tắt UFW sau 5 phút (`at`) phòng khi tự khoá mình ra ngoài.
 
 **10.4 Quy tắc Tailscale** (rút ra từ sự cố 12/2026: Pi `vn-relay` ở Việt Nam quảng bá `192.168.0.0/24`, trùng dải LAN nhà. Mac mini bật "Use Tailscale subnets" nên đẩy cả kết nối trong nhà sang Việt Nam, làm hỏng AirPlay; backup-mac may còn đi LAN):
-- 👤 **Không duyệt subnet route trùng dải LAN nhà** (`192.168.0.0/24`, `192.168.1.0/24`). Máy ở xa muốn quảng bá LAN của nó thì dùng dải khác hẳn.
+- 👤 **Không duyệt subnet route trùng dải LAN nhà** (LAN nhà là **một mạng `192.168.0.0/22`**, tức `192.168.0.x`–`192.168.3.x`: Deco, server `.0.88`, NAS `.1.123` đều chung mạng này). Máy ở xa muốn quảng bá LAN của nó thì dùng dải khác hẳn.
 - 👤 Máy **luôn ở trong nhà** (Mac mini, server): tắt **accept-routes / Use Tailscale subnets**.
 - 👤 Nhãn **Exit Node ⚠** của homeserver (đang xin làm exit node, chưa duyệt): không cần thì tắt advertise trên server (`tailscale set --advertise-exit-node=false`), cần thì duyệt.
 - 👤 Mac mini có 2 card mạng cùng dải (Ethernet `.77`, Wi-Fi): tắt Wi-Fi, hoặc xếp Ethernet lên đầu trong Network → Set Service Order.
-- 🤖 Thêm vào job rà định kỳ: `tailscale status --json` → báo Telegram nếu có `PrimaryRoutes` chứa `192.168.0.0/24` hoặc `192.168.1.0/24` (chỉ đọc).
+- 🤖 Thêm vào job rà định kỳ: `tailscale status --json` → báo Telegram nếu có `PrimaryRoutes` nào chồng lên `192.168.0.0/22` (chỉ đọc).
+- 👤 **Đặt DHCP reservation trên Deco** (sau lần dời modem 23/12, 18 thiết bị đổi IP): bắt buộc cho server, NAS, Mac mini, camera (go2rtc gọi RTSP theo IP), Broadlink, Tapo, Apple TV (hub HomeKit), Sonos. Gom IoT vào một khoảng IP riêng để 10.2 tách mạng dễ hơn. 🤖 Hermes soạn bảng MAC → IP đề xuất, chỉ đọc.
 
 🤖 Cập nhật README 9.1, 9.3 và 9.4.
 

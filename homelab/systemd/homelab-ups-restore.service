@@ -1,0 +1,13 @@
+[Unit]
+Description=Homelab: sau khi mất điện, bật lại các container mà nut-shutdown.sh đã dừng
+After=docker.service remote-fs.target network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/bin/ups-restore.sh
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

@@ -547,7 +547,10 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 > Còn: cổng 5c, 5.6 (`HC_MAINTAIN`, `HC_MONITOR`, bật timer bảo trì/giám sát),
 > xoá thư viện Immich cũ trên SSD (`/home/namdo/immich/library/library`, đã loại khỏi backup).
 > **Sự cố quyền 22/12:** sau khi đổi quyền share cho user `usermedia` trên UGOS, hàng chục nghìn file hiện mode `000` qua NFSv3
-> (đang điều tra; áp lại quyền trên UGOS làm tình hình tệ hơn). Restic chạy bằng root nên vẫn đọc đủ; job chạy bằng `namdo` thì không.
+> Đã xác minh 29/12 trên một file thật (`HE150_MP3s_compressed.zip`): **trên NAS vẫn `777`**, ctime 22/12 không đổi, file có ACL riêng
+> của UGOS (dấu `+`) → mode `000` là cách UGOS báo quyền qua NFS cho file mang ACL, **không phải dữ liệu bị đổi**. Root đọc được
+> (export `no_root_squash`) nên restic và Immich không ảnh hưởng; tiến trình chạy bằng `namdo` thì bị từ chối. Quyết định: chấp nhận,
+> **không `chmod`, không áp lại quyền trên UGOS** (làm vậy chỉ kích thêm file); việc nào cần đọc NAS phải chạy bằng root hoặc qua SMB.
 > Cache restic: `/var/cache/homelab-restic` (unit systemd không có `$HOME`).
 
 **Vì sao:** rsync ghi đè → file hỏng/bị mã hoá sẽ đè lên bản tốt. restic giữ nhiều phiên bản (7 ngày, 4 tuần, 12 tháng),

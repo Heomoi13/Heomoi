@@ -540,8 +540,14 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 > **Tiến độ (22/12/2026):** 5.1 ✅ (snapshot UGOS hằng giờ, giữ 3 ngày) · 5.3 ✅ cổng 5a 21/12 (ổ 3TB → `/srv/backup`, spindown trong `hdparm.conf`) ·
 > 5.4 ✅ kho local tạo 21/12, snapshot đầu 803 GiB / 3 giờ 37 phút, diễn tập 20/20 file khớp + dump Immich đọc được, mật khẩu restic đã
 > đổi khoá 22/12 (mật khẩu cũ lộ trong chat — đã xoá khỏi kho) và lưu trong trình quản lý mật khẩu, timer 02:30 bật, `HC_BACKUP_LOCAL` có.
-> Còn: 5.5 (Mac, sớm nhất 23/12 sau ≥ 2 đêm ổn, cổng 5c), 5.6 (`HC_MAINTAIN`, `HC_MONITOR`, bật timer bảo trì/giám sát),
+> 5.5 🟡 (29/12): cron `backup_to_mac.sh` tắt 27/12; kho Mac `118bf88b` tạo 27/12, snapshot đầu 805 GiB / ~10 giờ 40 phút qua SFTP
+> (~14–23 MB/s, giới hạn của SFTP, không phải mạng); `check --read-data-subset=2%` không lỗi; timer 04:00 bật 29/12; `HC_BACKUP_MAC` có.
+> **Đổi thứ tự so với kế hoạch:** ổ Mac đủ chỗ cho cả hai nên bản rsync cũ được **giữ lại** tới khi restic Mac chạy ổn ≥ 2 đêm,
+> rồi mới qua cổng 5c xoá. Ổ Mac ở ~80% tới lúc đó (cảnh báo `mac-space` là dự kiến).
+> Còn: cổng 5c, 5.6 (`HC_MAINTAIN`, `HC_MONITOR`, bật timer bảo trì/giám sát),
 > xoá thư viện Immich cũ trên SSD (`/home/namdo/immich/library/library`, đã loại khỏi backup).
+> **Sự cố quyền 22/12:** sau khi đổi quyền share cho user `usermedia` trên UGOS, hàng chục nghìn file hiện mode `000` qua NFSv3
+> (đang điều tra; áp lại quyền trên UGOS làm tình hình tệ hơn). Restic chạy bằng root nên vẫn đọc đủ; job chạy bằng `namdo` thì không.
 > Cache restic: `/var/cache/homelab-restic` (unit systemd không có `$HOME`).
 
 **Vì sao:** rsync ghi đè → file hỏng/bị mã hoá sẽ đè lên bản tốt. restic giữ nhiều phiên bản (7 ngày, 4 tuần, 12 tháng),

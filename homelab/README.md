@@ -544,7 +544,11 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 > (~14–23 MB/s, giới hạn của SFTP, không phải mạng); `check --read-data-subset=2%` không lỗi; timer 04:00 bật 29/12; `HC_BACKUP_MAC` có.
 > **Đổi thứ tự so với kế hoạch:** ổ Mac đủ chỗ cho cả hai nên bản rsync cũ được **giữ lại** tới khi restic Mac chạy ổn ≥ 2 đêm,
 > rồi mới qua cổng 5c xoá. Ổ Mac ở ~80% tới lúc đó (cảnh báo `mac-space` là dự kiến).
-> Còn: cổng 5c, 5.6 (`HC_MAINTAIN`, `HC_MONITOR`, bật timer bảo trì/giám sát),
+> 5.6 🟡 (30/12): root SSH vào NAS bằng key (`from="192.168.0.88"`), sudoers NAS chỉ cho `smartctl`; `nas-health` chạy đạt — RAID `[UU]`,
+> SMART 5/197/198/199 = 0 trên cả 2 ổ WD Red (mốc lưu trong `/var/lib/homelab`); bật timer `maintain` (CN 06:00), `nas-health` (08:10),
+> `restore-drill` (quý). Còn: xác nhận `HC_MAINTAIN`/`HC_MONITOR` đã ghi.
+> 29/12: xoá dự án `ffp` (bản lưu `Data/archive/ffp/`), bỏ `/home/namdo/ffp` khỏi `BACKUP_PATHS` (còn 21 đường dẫn).
+> Còn: cổng 5c,
 > xoá thư viện Immich cũ trên SSD (`/home/namdo/immich/library/library`, đã loại khỏi backup).
 > **Sự cố quyền 22/12:** sau khi đổi quyền share cho user `usermedia` trên UGOS, hàng chục nghìn file hiện mode `000` qua NFSv3
 > Đã xác minh 29/12 trên một file thật (`HE150_MP3s_compressed.zip`): **trên NAS vẫn `777`**, ctime 22/12 không đổi, file có ACL riêng

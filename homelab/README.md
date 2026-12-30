@@ -546,7 +546,7 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 > rồi mới qua cổng 5c xoá. Ổ Mac ở ~80% tới lúc đó (cảnh báo `mac-space` là dự kiến).
 > 5.6 🟡 (30/12): root SSH vào NAS bằng key (`from="192.168.0.88"`), sudoers NAS chỉ cho `smartctl`; `nas-health` chạy đạt — RAID `[UU]`,
 > SMART 5/197/198/199 = 0 trên cả 2 ổ WD Red (mốc lưu trong `/var/lib/homelab`); bật timer `maintain` (CN 06:00), `nas-health` (08:10),
-> `restore-drill` (quý). Còn: xác nhận `HC_MAINTAIN`/`HC_MONITOR` đã ghi.
+> `restore-drill` (quý); `HC_MAINTAIN`, `HC_MONITOR` đã ghi 30/12.
 > 29/12: xoá dự án `ffp` (bản lưu `Data/archive/ffp/`), bỏ `/home/namdo/ffp` khỏi `BACKUP_PATHS` (còn 21 đường dẫn).
 > Còn: cổng 5c,
 > xoá thư viện Immich cũ trên SSD (`/home/namdo/immich/library/library`, đã loại khỏi backup).

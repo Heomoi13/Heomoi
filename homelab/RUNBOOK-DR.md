@@ -208,7 +208,7 @@ Nếu không còn gì: **chưa có cách khôi phục**. Đây là lý do của 
 
 | Việc | Vì sao | Thuộc |
 |---|---|---|
-| Thêm `/root` vào `BACKUP_PATHS` (rất nhỏ) | giữ được `/root/.ssh/config` và known_hosts, bớt bước 4.11 | sau khi duyệt |
+| ✅ Thêm `/root` vào `BACKUP_PATHS` (1/1/2027) | giữ được key, `/root/.ssh/config` và known_hosts: ở 4.11 chép lại từ bản khôi phục, chỉ tạo key mới nếu muốn | đã làm |
 | Diễn tập mục 4.4–4.5 mỗi quý | chứng minh mật khẩu restic ngoài server là đúng, và khôi phục được `/etc/homelab` + `/home/namdo` | GĐ7 |
 | Backup ngoài nhà | tình huống C | GĐ12 |
 | Thử mất điện thật | biết chắc hệ thống tự lên lại sau sự cố điện | GĐ8.1 |

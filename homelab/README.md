@@ -556,7 +556,8 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 > SSD từ 29% → 19%. **GĐ5 hoàn tất.**
 > Sau GĐ5 (31/12): bản rsync cũ từng chép cả `/home/namdo`; restic chỉ chép 16 thư mục chọn sẵn → đổi `BACKUP_PATHS` sang cả
 > `/home/namdo` (tăng ~1,2 GiB), loại cache/venv/`node_modules`/`backup-tmp`; `db-dump.sh` dump thêm crontab, `docker inspect`
-> (bỏ Env) và bản nhất quán của `~/.hermes/state.db` vào `$DUMP_DIR/host`.
+> (bỏ Env) và bản nhất quán của `~/.hermes/state.db` vào `$DUMP_DIR/host`. Chạy thử local 31/12: snapshot `26b16be8`, 156.866 file,
+> +7,6 GiB (có output epub ~4 GiB giữ lại), đọc lại toàn bộ 813 GiB mất 2h10 vì đổi danh sách đường dẫn (chỉ lần đầu).
 > **Sự cố quyền 22/12:** sau khi đổi quyền share cho user `usermedia` trên UGOS, hàng chục nghìn file hiện mode `000` qua NFSv3
 > Đã xác minh 29/12 trên một file thật (`HE150_MP3s_compressed.zip`): **trên NAS vẫn `777`**, ctime 22/12 không đổi, file có ACL riêng
 > của UGOS (dấu `+`) → mode `000` là cách UGOS báo quyền qua NFS cho file mang ACL, **không phải dữ liệu bị đổi**. Root đọc được

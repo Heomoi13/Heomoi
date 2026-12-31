@@ -66,7 +66,8 @@ fi
 
 for f in ${SQLITE_DUMPS:-}; do
   [[ -f $f ]] || { log "LỖI: không thấy $f (SQLITE_DUMPS)"; continue; }
-  out="$hd/$(basename "$(dirname "$f")")-$(basename "$f").bak"
+  d=$(basename "$(dirname "$f")")
+  out="$hd/${d#.}-$(basename "$f").bak"  # bỏ dấu chấm đầu (.hermes → hermes) để file không bị ẩn
   if python3 - "$f" "$out.part" <<'PY'
 import sqlite3, sys
 src = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True, timeout=60)
@@ -81,6 +82,6 @@ PY
     rm -f "$out.part"; log "LỖI: sao lưu SQLite $f thất bại"
   fi
 done
-chmod 600 "$hd"/* 2>/dev/null || true
+find "$hd" -maxdepth 1 -type f -exec chmod 600 {} +
 
 exit $fail

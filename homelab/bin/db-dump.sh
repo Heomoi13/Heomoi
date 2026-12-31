@@ -25,7 +25,7 @@ for entry in $DB_DUMPS; do
   out="$DUMP_DIR/$c-$(date +%Y%m%d-%H%M%S).sql.gz"
   if docker exec "$c" pg_dumpall --clean --if-exists --username="$u" | gzip >"$out.part" \
     && gzip -t "$out.part"; then
-    mv "$out.part" "$out"
+    mv "$out.part" "$out"; chmod 600 "$out"
     log "✅ $c → $(basename "$out") ($(du -h "$out" | cut -f1))"
   else
     rm -f "$out.part"; log "❌ Dump $c thất bại"; fail=1; continue

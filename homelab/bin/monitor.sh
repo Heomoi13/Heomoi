@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GIAI ĐOẠN 5 — Giám sát bổ sung, gửi Telegram khi có vấn đề (chống lặp 24 giờ).
-# Lệnh: monitor.sh storage     — hằng giờ: mount NAS, dung lượng NAS / ổ backup / Mac
+# Lệnh: monitor.sh storage     — hằng giờ: mount NAS, dung lượng NAS / ổ backup / SSD server
 #       monitor.sh nas-health  — hằng ngày: RAID NAS và SMART 2 ổ NAS
 
 . "$(dirname "$(readlink -f "$0")")/lib.sh"
@@ -39,6 +39,15 @@ storage() {
       alert backup-mount "$BACKUP_MOUNT không mount — ổ backup 3TB có thể đã hỏng"
     fi
   fi
+  # SSD của server (/ và $FAST nếu là ổ khác) — chứa Postgres, HA, Docker, dump
+  local seen="" src m
+  for m in / "${FAST:-}"; do
+    [[ -n $m && -d $m ]] || continue
+    src=$(findmnt -n -o SOURCE --target "$m") || continue
+    [[ " $seen " == *" $src "* ]] && continue
+    seen+=" $src"
+    check_pct "ssd-space-${m//\//_}" "SSD server ($m)" "$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)"
+  done
   # Ổ backup trên Mac M2 chỉ mount lúc backup → kiểm tra dung lượng nằm trong restic-backup.sh mac
 }
 

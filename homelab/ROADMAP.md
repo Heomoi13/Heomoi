@@ -195,7 +195,7 @@ Hermes cập nhật bảng dưới đây sau mỗi việc, kèm commit và ngày
 
 | GĐ | Trạng thái | Ngày | Ghi chú |
 |---|---|---|---|
-| 8 | chưa bắt đầu | | |
+| 8 | đang làm | 31/12/2026 | 8.2 runbook `RUNBOOK-DR.md` đã soạn, chờ chủ nhà kiểm danh sách bí mật; 8.1 chưa thử |
 | 9 | chưa bắt đầu | | |
 | 10 | chưa bắt đầu | | |
 | 11 | chưa bắt đầu | | |

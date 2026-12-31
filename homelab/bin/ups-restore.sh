@@ -15,12 +15,22 @@ if [[ -f /run/homelab-maintenance ]]; then
   exit 0
 fi
 
-# Đợi NFS sẵn sàng (Immich, Samba… cần /srv/nas), tối đa 5 phút như fstab
-for _ in $(seq 1 30); do
-  is_nfs_mount "${PRIMARY:-/srv/nas}" && break
-  sleep 10
+# Đợi NFS sẵn sàng (Immich, Samba… cần /srv/nas). NAS có thể lên chậm hơn server: mount ở fstab đã bỏ cuộc,
+# nên tự thử mount lại mỗi 20 s, tối đa 15 phút. Không được NFS → KHÔNG bật container (container chạy trên
+# thư mục rỗng sẽ không thấy NAS kể cả khi mount sau, và có thể ghi nhầm vào SSD) — giữ danh sách, báo Telegram.
+# (Thử mất điện 31/12/2026: NAS lên sau server, bản cũ chờ 5 phút rồi vẫn bật 18 container trên thư mục rỗng.)
+P=${PRIMARY:-/srv/nas}
+for i in $(seq 1 45); do
+  is_nfs_mount "$P" && break
+  timeout 60 mount "$P" 2>/dev/null && log "Đã mount $P (lần thử $i)"
+  is_nfs_mount "$P" && break
+  sleep 20
 done
-is_nfs_mount "${PRIMARY:-/srv/nas}" || log "Cảnh báo: ${PRIMARY:-/srv/nas} chưa phải NFS sau 5 phút — vẫn bật container"
+if ! is_nfs_mount "$P" || [[ ! -e $P/.nas-homelab-sentinel ]]; then
+  log "LỖI: $P chưa phải NFS có sentinel sau 15 phút — không bật container, giữ danh sách $LIST"
+  tg_send "⚠️ Server lên lại sau mất điện nhưng chưa mount được NAS sau 15 phút — CHƯA bật lại container. Kiểm NAS, rồi: sudo mount $P && sudo systemctl start homelab-ups-restore"
+  exit 1
+fi
 
 ok=0 fail=0 failed=""
 while IFS= read -r n; do

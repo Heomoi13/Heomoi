@@ -7,7 +7,7 @@ Requires=docker.service
 [Service]
 Type=oneshot
 ExecStart=/opt/homelab/bin/ups-restore.sh
-TimeoutStartSec=900
+TimeoutStartSec=1500
 
 [Install]
 WantedBy=multi-user.target

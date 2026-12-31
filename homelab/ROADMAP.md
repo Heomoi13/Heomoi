@@ -78,6 +78,8 @@ Hỏng bước nào → sửa → thử lại. Server không tự lên → vào 
   (`mount.nfs: Network is unreachable` 23:30:17) → mount NAS thất bại; `ups-restore` chờ 5 phút rồi vẫn bật 18 container
   (`immich_server` bị Docker từ chối vì thiếu thư mục nguồn; thư mục `/srv/nas` trên SSD chặn ghi nên 0 file lọt xuống).
   Sửa: `ups-restore.sh` tự thử mount lại tối đa 15 phút, không có NFS thì không bật container (commit d68f0ab). **Cần thử lại.**
+- **01/01/2027**: theo yêu cầu chủ nhà, UPS giữ điện Deco + hộp quang **2 giờ** sau khi server tắt (`offdelay` 7200, `ondelay` 7320,
+  UPS đọc lại đúng), kèm `homelab-ups-cancel.service` huỷ lệnh cắt khi server bật sớm (thử `upscmd shutdown.stop` → `OK`). Kiểm ở lần thử lại.
 
 ---
 

@@ -217,7 +217,7 @@ Hermes cập nhật bảng dưới đây sau mỗi việc, kèm commit và ngày
 | GĐ | Trạng thái | Ngày | Ghi chú |
 |---|---|---|---|
 | 8 | 🟡 đang làm | 31/12/2026 | 8.2 runbook ✅ (bí mật 1–6 có bản ngoài server). 8.1 thử 08/12 và 31/12, cả 2 lần lệch ở bước bật lại container → đã sửa, **chờ thử lại** |
-| 9 | 🟡 gần xong | 01/01/2027 | 9.1, 9.1b, 9.3 xong. 9.2 xong: mọi container đang chạy đều ghim `tag@digest`; ollama, knowledge_db, noikinh_db chuyển sang compose (dữ liệu và image ID không đổi); `noikinh_db` thêm vào `DB_DUMPS` (trước đó chưa từng được backup). Ngoại lệ: `finance-dashboard` (dừng, giữ lại), `ima2-redis` (không ai dùng → dừng, xoá sau 2 tuần). Còn: 23 gói ngoài `-security` cài tay |
+| 9 | ✅ xong | 01/01/2027 | 9.1, 9.1b, 9.3 xong. 9.2: mọi container đang chạy ghim `tag@digest`; ollama, knowledge_db, noikinh_db sang compose; `noikinh_db` vào `DB_DUMPS`. 23 gói ngoài `-security` cài tay 01/01 (Docker, kernel 6.8.0-163, Tailscale), khởi động lại: 18 container, Immich healthy, 0 service lỗi. Ngoại lệ: `finance-dashboard`, `ima2-redis` (dừng, xoá sau 15/01), `ollama` restart no (chờ quyết) |
 | 10 | chưa bắt đầu | | |
 | 11 | chưa bắt đầu | | |
 | 12 | chưa bắt đầu | | |

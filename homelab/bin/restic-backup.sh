@@ -17,8 +17,12 @@ case $target in
 esac
 
 mac_check_space() {
-  local pct
-  pct=$(mac_ssh "df -P '$MAC_M2_BACKUP_DIR' | tail -1 | awk '{print \$5}'" 2>/dev/null | tr -dc 0-9)
+  local line pct
+  # df -Pk: cột 2 = tổng KB, cột 3 = đã dùng KB, cột 5 = %
+  line=$(mac_ssh "df -Pk '$MAC_M2_BACKUP_DIR' | tail -1" 2>/dev/null)
+  pct=$(awk '{print $5}' <<<"$line" | tr -dc 0-9)
+  # Ghi số liệu vào log để dự báo dung lượng (GĐ11.6) — ổ Mac chỉ mount lúc backup
+  [[ -n $pct ]] && log "Dung lượng ổ backup Mac: $(awk '{printf "%.1f/%.1f GiB", $3/1048576, $2/1048576}' <<<"$line") (${pct}%)"
   if [[ -n $pct ]] && ((pct >= DISK_WARN_PCT)); then
     alert mac-space "Ổ backup Mac M2 đã dùng ${pct}% (ngưỡng ${DISK_WARN_PCT}%)"
   elif [[ -n $pct ]]; then

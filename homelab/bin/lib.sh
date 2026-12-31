@@ -94,10 +94,14 @@ hc_wrap() {
 }
 
 # Khoá để không chạy chồng hai tiến trình cùng loại.
-take_lock() {
-  local name=$1
+take_lock() { # take_lock <tên> [số giây chờ, mặc định 0 = không chờ]
+  local name=$1 wait=${2:-0}
   exec {LOCK_FD}>"/run/lock/homelab-$name.lock"
-  flock -n "$LOCK_FD" || die "Đang có một tiến trình '$name' khác chạy."
+  flock -n "$LOCK_FD" && return 0
+  ((wait > 0)) || die "Đang có một tiến trình '$name' khác chạy."
+  log "Đang có tiến trình '$name' khác chạy — chờ tối đa $((wait / 60)) phút."
+  flock -w "$wait" "$LOCK_FD" || die "Chờ $((wait / 60)) phút mà tiến trình '$name' khác vẫn chưa xong."
+  log "Tiến trình '$name' trước đã xong — tiếp tục."
 }
 
 # Đúng cả khi có automount: findmnt chỉ thấy lớp autofs bọc ngoài, còn `stat -f` thấy lớp NFS thật

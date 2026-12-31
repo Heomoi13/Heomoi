@@ -31,7 +31,7 @@ mac_check_space() {
 }
 
 main() {
-  take_lock backup
+  take_lock backup "${BACKUP_LOCK_WAIT:-14400}"
   # Nguồn phải là NAS thật, không phải thư mục rỗng
   primary_on_nas || die "$PRIMARY không phải NFS có sentinel — không backup để tránh chụp thư mục rỗng."
   if [[ $target == local ]]; then

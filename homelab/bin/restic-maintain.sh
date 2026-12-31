@@ -12,7 +12,7 @@ require_vars RESTIC_PASSWORD_FILE
 targets=${1:-"local mac"}
 
 main() {
-  take_lock backup
+  take_lock backup "${BACKUP_LOCK_WAIT:-14400}"
   local t repo fail=0
   for t in $targets; do
     case $t in

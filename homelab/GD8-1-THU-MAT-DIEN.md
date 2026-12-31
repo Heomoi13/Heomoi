@@ -72,10 +72,11 @@ Mục **Auto power-on khi có điện** phải đang bật.
 | ~5:00 | NAS bắt đầu tắt (đèn nháy, quạt chậm dần) | Quá 6:00 NAS vẫn chạy: **cứ để yên**. Sau 7 phút chờ (420 s), server vẫn tắt, và có Telegram "⚠️ NAS chưa tắt". Ghi lại để sửa cài đặt UGOS |
 | ~6:00–7:00 | NAS tắt hẳn | — |
 | ~7:00–8:00 | Server tắt (đèn nguồn tắt) | — |
-| ~8:00–9:00 | **UPS cắt ổ cắm**: Deco tắt, mất Wi-Fi. UPS có thể vẫn sáng màn hình | UPS không cắt sau 3 phút từ lúc server tắt: ghi lại (`offdelay`), rồi cắm điện lại |
-| | **Cắm phích UPS lại vào tường** | — |
-| +2:00 | Ổ cắm UPS có điện lại (`ondelay` 120 s): NAS, server, Deco tự bật | Server không bật sau 3 phút: **bấm nút nguồn**, ghi lại (BIOS). NAS không bật: bấm nút nguồn NAS |
-| +5:00–8:00 | Wi-Fi có lại. Telegram báo đã bật lại container (`ups-restore`) | Không có tin sau 10 phút: gửi Hermes mục 4 |
+| ~8:00–18:00 | **Deco và hộp quang vẫn chạy**, Wi-Fi và Internet còn (UPS giữ điện 2 giờ sau khi server tắt) | Deco tắt ngay sau server: ghi lại. `offdelay` mới chưa có hiệu lực |
+| ~18:00 | **Cắm phích UPS lại vào tường.** Không chờ hết 2 giờ: lần này kiểm **chốt huỷ lệnh cắt** | — |
+| ngay sau đó | **Bấm nút nguồn server và NAS** (UPS chưa cắt nên chúng không tự bật) | — |
+| +2:00–4:00 | Telegram "🔁 … đã huỷ lệnh cắt (shutdown.stop)" | Không có tin sau 5 phút: chạy `upsc ups@localhost ups.timer.shutdown` trên server. Ra số dương thì **tắt có thứ tự server trước khi hết giờ**, rồi gửi mình |
+| +5:00–8:00 | Telegram báo đã bật lại container (`ups-restore`) | Không có tin sau 10 phút: gửi Hermes mục 4 |
 
 **Huỷ giữa chừng:** cắm lại điện **trước mốc 3:00** thì không có gì tắt. Sau mốc 3:00 mà NAS vẫn chạy thì script **tự khởi động lại server** để khôi phục mọi thứ. Không cần làm gì thêm.
 
@@ -104,7 +105,8 @@ Ghi dòng thời gian thật + kết quả vào home-devices/EXECUTION-LOG.md, c
 
 - [ ] Telegram báo đúng 3 tin: mất điện, tắt có thứ tự, đã bật lại container.
 - [ ] Container dừng **trước** khi NAS tắt, và NAS tắt **trước** server.
-- [ ] Server, NAS, Deco **tự bật** khi có điện, không phải bấm nút.
+- [ ] Deco và Internet **chạy suốt** sau khi server tắt; bật server sớm thì lệnh cắt của UPS **được huỷ** (tin 🔁).
+- [ ] (Đã đạt 08/12 và 31/12) Khi UPS cắt rồi có điện, server và NAS **tự bật**.
 - [ ] Đủ container như trước khi thử, `/srv/nas` và `/srv/backup` đều đã mount.
 - [ ] RAID `[UU]`, SMART không tăng, đêm đó backup restic chạy bình thường.
 

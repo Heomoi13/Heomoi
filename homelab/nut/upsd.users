@@ -9,3 +9,9 @@
 [monuser]
   password = CHANGE_ME_NAS
   upsmon secondary
+
+# upscancel: chỉ được chạy lệnh shutdown.stop (huỷ lệnh cắt điện ổ cắm đang chờ) — dùng bởi ups-cancel-pending.sh
+# lúc server khởi động. Mật khẩu ngẫu nhiên, cũng nằm trong /etc/homelab/ups-cancel.pass (600).
+[upscancel]
+  password = CHANGE_ME_CANCEL
+  instcmds = shutdown.stop

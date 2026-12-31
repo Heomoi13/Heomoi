@@ -277,7 +277,8 @@ Mất điện ──▶ upssched đếm 3 phút ──(có điện lại → hu�
                      ▼
   server: SHUTDOWNCMD = nut-shutdown.sh final → tắt
                      ▼
-  UPS cắt điện ổ cắm sau 60 s · có điện lưới lại → bật ổ cắm sau 120 s → NAS + server tự khởi động
+  UPS giữ điện ổ cắm thêm 2 giờ (Deco + hộp quang → còn Internet; từ 01/01/2027, trước đó 60 s) rồi cắt · có điện lưới → bật lại
+  → NAS + server tự khởi động. Server bật sớm hơn (bấm nút) → homelab-ups-cancel.service huỷ lệnh cắt đang chờ
   (server chờ NAS tối đa 5 phút cho /srv/nas — đã có từ GĐ4)
 ```
 

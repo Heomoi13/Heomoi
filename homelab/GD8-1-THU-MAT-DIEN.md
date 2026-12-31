@@ -36,7 +36,7 @@ Chỉ đọc — chuẩn bị GĐ8.1 (thử mất điện thật). Không sửa 
 2. sudo /opt/homelab/bin/homelab-ops.sh ups-dry-run → in đủ bước 1–5.
 3. systemctl is-enabled homelab-ups-restore.service; systemctl is-active homelab-ups-fsd.path nut-monitor nut-server; upsc ups0@localhost ups.status (OL).
 4. findmnt /srv/nas /srv/backup; docker ps --format '{{.Names}}' | wc -l (ghi số container đang chạy làm mốc); ls /run/homelab-maintenance (không được có).
-5. systemctl list-timers 'homelab-*' --no-pager → không timer nào chạy trong 60 phút tới.
+5. systemctl list-timers 'homelab-*' --no-pager → không timer backup/maintain/nas-health/restore-drill nào chạy trong 60 phút tới (monitor-storage chạy hằng giờ, không tính: nó chỉ đọc).
 Báo bảng gọn.
 ```
 

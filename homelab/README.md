@@ -548,7 +548,10 @@ Chép các file mới từ NAS về HDD (không xoá gì), khôi phục fstab, c
 > SMART 5/197/198/199 = 0 trên cả 2 ổ WD Red (mốc lưu trong `/var/lib/homelab`); bật timer `maintain` (CN 06:00), `nas-health` (08:10),
 > `restore-drill` (quý); `HC_MAINTAIN`, `HC_MONITOR` đã ghi 30/12.
 > 29/12: xoá dự án `ffp` (bản lưu `Data/archive/ffp/`), bỏ `/home/namdo/ffp` khỏi `BACKUP_PATHS` (còn 21 đường dẫn).
-> Còn: cổng 5c,
+> Cổng 5c ✅ (31/12): 2 đêm restic Mac đạt (30, 31/12, ~4 phút/đêm, tự gỡ ổ). Trước khi xoá đã so tên file bản rsync ↔ NAS: 225 file
+> (375 MiB, `immich-library` 152 + `immich-upload` 73) chỉ còn trên Mac → chép giữ vào `immich-backup/_rescued/` (225/225 khớp sha256);
+> 20/20 ảnh lấy từ kho Mac khớp NAS. Xoá 8 thư mục (~790 GB), giữ `_rescued`, `config`, `db`, `_history` (~19 GB); ổ Mac còn 38%.
+> Còn:
 > xoá thư viện Immich cũ trên SSD (`/home/namdo/immich/library/library`, đã loại khỏi backup).
 > **Sự cố quyền 22/12:** sau khi đổi quyền share cho user `usermedia` trên UGOS, hàng chục nghìn file hiện mode `000` qua NFSv3
 > Đã xác minh 29/12 trên một file thật (`HE150_MP3s_compressed.zip`): **trên NAS vẫn `777`**, ctime 22/12 không đổi, file có ACL riêng

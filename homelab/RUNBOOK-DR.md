@@ -89,7 +89,7 @@ Nhớ mount ổ trên Mac trước (`diskutil mount <Volume UUID>`).
 
 ### 4.4 Đặt mật khẩu restic, xem snapshot
 ```bash
-sudo install -d -m 700 /etc/homelab && read -rsp "Mật khẩu restic: " p && echo && printf '%s' "$p" | sudo tee /etc/homelab/restic.pass >/dev/null && unset p && sudo chmod 600 /etc/homelab/restic.pass
+sudo install -d -m 711 /etc/homelab && read -rsp "Mật khẩu restic: " p && echo && printf '%s' "$p" | sudo tee /etc/homelab/restic.pass >/dev/null && unset p && sudo chmod 600 /etc/homelab/restic.pass
 sudo restic -r /srv/backup/restic --password-file /etc/homelab/restic.pass snapshots --latest 3
 ```
 Thấy danh sách snapshot là mật khẩu đúng. Ghi lại ID snapshot mới nhất có đường dẫn `/home/namdo`.

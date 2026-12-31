@@ -7,7 +7,8 @@ set -euo pipefail
 SRC=$(dirname "$(readlink -f "$0")")
 
 install -d -m 0755 /opt/homelab/bin
-install -d -m 0700 /etc/homelab /var/lib/homelab
+install -d -m 0711 /etc/homelab   # 711: user nut cần đi qua để đọc telegram.env (root:nut 640); file bí mật vẫn 600
+install -d -m 0700 /var/lib/homelab
 install -d -m 0750 /var/log/homelab
 install -m 0755 "$SRC"/bin/*.sh /opt/homelab/bin/
 

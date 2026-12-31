@@ -41,7 +41,7 @@ Nếu một ổ WD Red **báo lỗi SMART** (ID 5/197/198 tăng) hoặc **RAID d
 
 **Vì sao:** NAS tự tắt theo `ups0`, server chờ NAS tắt, và cả hai tự bật lại (phụ thuộc BIOS "After Power Loss") **chưa từng chạy thật**. Nếu không thử, lần mất điện thật đầu tiên chính là lần thử.
 
-**8.1 👤 Cổng 2b**: thử theo đúng quy trình ở README GĐ2. Chọn buổi tối rảnh, báo trước cả nhà mất mạng khoảng 15 phút. Kết quả mong đợi theo dòng thời gian:
+**8.1 👤 Cổng 2b**: kế hoạch chi tiết ở `GD8-1-THU-MAT-DIEN.md`. Thử theo đúng quy trình ở README GĐ2. Chọn buổi tối rảnh, báo trước cả nhà mất mạng khoảng 15 phút. Kết quả mong đợi theo dòng thời gian:
 
 | Thời điểm | Sự kiện |
 |---|---|

@@ -44,8 +44,32 @@ Với mỗi dòng có cột cuối "**Có**", hãy kiểm là bạn **đã có b
 | 15 | Tài khoản Uptime Kuma + 2FA | Kuma trên Pi VN | Pi VN (không phụ thuộc server) | — | Nên có |
 | 16 | Key SSH của root (`/root/.ssh/id_ed25519`) | backup sang Mac, kiểm NAS | `/root/.ssh` | **Không** (`/root` chưa backup) | Không — tạo key mới, xem 4.11 |
 | 17 | Tài khoản GitHub | sửa repo này | — | — | Nên có (repo public, clone không cần đăng nhập) |
+| 18 | Key SSH của bạn để vào Mac (`macmini_ed25519`) + passphrase | SSH từ iMac/điện thoại | máy của bạn | — | Nên có |
+| 19 | Token Home Assistant (long-lived), API key Immich | script của Hermes | `~/.config/ha.env`, `~/.config/immich/api_key` | Có | Không — tạo lại trong HA/Immich |
+| 20 | Google OAuth của Hermes | Gmail/Drive cho Hermes | `~/.hermes/google_*.json` | Có | Không — cấp quyền lại |
+| 21 | (GĐ12) Application key Backblaze B2 | kho restic ngoài nhà | `secrets.env` | Có | **Có**, khi làm GĐ12 |
+
+Nơi cất cụ thể của từng bí mật (không công khai) ghi ở `~/.hermes/notes/runbook-secrets.md` (600, không commit).
 
 **Xong mục này khi:** dòng 1–6 đều đã có bản ngoài server, và bạn đã thử mở bản mật khẩu restic ở đó (copy đúng, không thiếu ký tự).
+
+## 2b. Chuẩn bị sẵn từ bây giờ
+
+- 1 USB cài **Ubuntu Server 24.04**, để cạnh server.
+- Bản in hoặc file của runbook này **trên máy khác** (iMac, điện thoại). Lúc server chết thì không mở được repo trên server.
+- Kiểm backup restic còn mới (≤ 24 giờ): báo cáo 07:30 im lặng nghĩa là đạt.
+
+**Xong việc khôi phục khi:** container chạy đủ như `docker-ps.txt`, `/srv/nas` mount NFS, UPS `OL`, backup đêm đầu tiên đạt,
+và Healthchecks xanh. Thời gian ước tính:
+
+| Giai đoạn | Thời gian |
+|---|---|
+| Cài Ubuntu, mạng, Tailscale | 40–60 phút |
+| Mount NAS, ổ backup, đặt mật khẩu restic | 20 phút |
+| Khôi phục `/etc`, `/home/namdo`, dump (~20 GiB) | 10–20 phút |
+| Docker, các stack, HA, Immich | 60–90 phút |
+| NUT, Hermes, crontab, giám sát | 60 phút |
+| Chỉ khi NAS cũng mất: khôi phục `/srv/nas` (~806 GiB) | 3–8 giờ |
 
 ## 3. Chọn tình huống
 
@@ -69,14 +93,17 @@ NAS vẫn chạy, nên ảnh và tài liệu **không bị mất**. Trong lúc d
   - NFS trên NAS chỉ cho phép IP này;
   - key SSH trên Mac và NAS có điều kiện `from=` cũng theo IP này.
   Máy mới có card mạng khác thì sửa DHCP reservation trên Deco sang MAC mới.
-- Bật OpenSSH lúc cài. Từ iMac, dán public key của bạn vào `~/.ssh/authorized_keys`.
+- Lúc cài: chỉ chọn **OpenSSH** (không cài snap hay desktop), SSD ≥ 480 GB dùng LVM, múi giờ **Australia/Melbourne**.
+- **BIOS**: *Power → After Power Loss* = **Power On** (bắt buộc để tự bật sau mất điện, xem README GĐ2).
+- Từ iMac, dán public key của bạn vào `~/.ssh/authorized_keys`.
 
 ### 4.2 Cài gói cơ bản
 ```bash
 sudo apt update && sudo apt install -y nfs-common restic jq smartmontools nut sqlite3 rsync git curl
 ```
 Docker: cài theo hướng dẫn chính thức (`get.docker.com`), rồi `sudo usermod -aG docker namdo`.
-Tailscale: cài theo hướng dẫn chính thức, rồi `sudo tailscale up`. Trên trang Tailscale, **xoá node `homeserver` cũ**.
+Tailscale: cài theo hướng dẫn chính thức, rồi `sudo tailscale up --hostname=homeserver --accept-routes=false`. **Không** bật exit node
+(exit node duy nhất là Pi VN). Kiểm bằng `tailscale debug prefs`. Trên trang Tailscale, **xoá node `homeserver` cũ**.
 Node mới có thể nhận IP Tailscale mới. Nếu vậy, sửa `HostName` trong `/root/.ssh/config` ở bước 4.11.
 
 ### 4.3 Gắn ổ backup USB
@@ -143,7 +170,7 @@ Thứ tự:
    - Chạy cả stack, đăng nhập web, kiểm ảnh hiện ra.
    - Vào **Administration → Jobs → Generate Thumbnails → Missing**. Việc này chạy nền vài giờ.
 2. **knowledge_db**: làm tương tự với dump `knowledge_db-<mới nhất>.sql.gz` (user `knowledge`).
-3. **Home Assistant**: dùng bản backup HA mới nhất trong `~/home-devices/ha/backups`. Tính năng Restore của HA đáng tin hơn thư mục cấu hình chép thô.
+3. **Home Assistant** (`/config` = `~/home-devices/ha`): dùng bản backup HA mới nhất trong `~/home-devices/ha/backups`. Tính năng Restore của HA đáng tin hơn thư mục cấu hình chép thô.
    HomeKit có thể phải ghép đôi lại.
 4. **Các stack còn lại** (Homepage, go2rtc, audiobookshelf, calibre-web, ha-fusion, Syncthing, Dozzle, Beszel…): vào từng thư mục compose trong
    `~/projects/` và `~/home-devices/compose/`, chạy `docker compose up -d`.
@@ -162,6 +189,12 @@ sudo ssh-keygen -t ed25519 -N '' -f /root/.ssh/id_ed25519 && sudo cat /root/.ssh
   File sudoers `homelab-smart` vẫn nằm trên NAS, không phải làm lại.
 - Tạo `/root/.ssh/config` có alias `mac-m2` (`HostName` = IP Tailscale của Mac, `User namdo`). Rồi chạy `sudo ssh mac-m2 true` và
   so fingerprint với fingerprint thật trên Mac (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`).
+
+### 4.11b Giám sát
+- Healthchecks: link ping nằm trong `/etc/homelab/secrets.env` đã khôi phục. **Giữ nguyên tên check** trên healthchecks.io, không tạo check mới,
+  để không tách lịch sử.
+- Kuma chạy trên Pi VN, không cần khôi phục. Chỉ kiểm các monitor xanh lại.
+- Hermes: kiểm `hermes --version`, gửi 1 tin Telegram, chạy tay 1 job cron. `crontab -l` phải có đủ dòng như `crontab-namdo.txt`.
 
 ### 4.12 Kiểm trước khi coi là xong
 | Kiểm | Lệnh / cách | Đạt khi |

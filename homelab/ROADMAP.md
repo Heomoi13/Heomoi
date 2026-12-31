@@ -70,6 +70,15 @@ Hỏng bước nào → sửa → thử lại. Server không tự lên → vào 
 
 **Xong khi:** 2b đạt, runbook có trong repo, danh sách bí mật đã đủ.
 
+**Kết quả thử** (khôi phục từ ghi chép của Hermes trên server, bị mất khi gộp ROADMAP 31/12):
+- **08/12, 16:40–16:52**: chạy pin 16:40:03 → sau 180 s dừng 24 container (61 s) → gỡ NFS → NAS tắt sau 100 s → FSD 16:45:52 →
+  server tắt 16:46:07 (6 phút 04 s). BIOS đổi sang *Power On* → server tự bật 16:52:43. **Lệch:** 20 container `unless-stopped`
+  không tự lên → thêm `homelab-ups-restore.service`.
+- **31/12, 23:18–23:36**: tắt có thứ tự đạt, server tự bật 23:28:35. **Lệch:** server có mạng trước khi Deco sẵn sàng
+  (`mount.nfs: Network is unreachable` 23:30:17) → mount NAS thất bại; `ups-restore` chờ 5 phút rồi vẫn bật 18 container
+  (`immich_server` bị Docker từ chối vì thiếu thư mục nguồn; thư mục `/srv/nas` trên SSD chặn ghi nên 0 file lọt xuống).
+  Sửa: `ups-restore.sh` tự thử mount lại tối đa 15 phút, không có NFS thì không bật container (commit d68f0ab). **Cần thử lại.**
+
 ---
 
 ## GĐ9 — Cập nhật an toàn
@@ -92,6 +101,16 @@ Hỏng bước nào → sửa → thử lại. Server không tự lên → vào 
 - Immich nâng cấp riêng, đọc kỹ ghi chú phát hành vì hay có thay đổi phá vỡ tương thích.
 
 **Xong khi:** `unattended-upgrades` chạy, 0 container dùng `:latest`, báo cáo bản mới đến mỗi tuần.
+
+**Đã làm** (Hermes, 08/12; khôi phục từ ghi chép trên server):
+- **9.1**: `apt full-upgrade` 98 gói + kernel 6.8.0-155, khởi động lại, đủ container, NUT `OL`, Tailscale online (exit node tắt).
+  `unattended-upgrades` chỉ nguồn `-security` (+ESM), `Automatic-Reboot false`, timer 04:30 + trễ ngẫu nhiên 15 phút
+  (`52homelab-unattended`), tự gỡ kernel cũ.
+- **9.1b + 9.3**: tự kiểm 2 tuần/lần có khối "📦 Gói cập nhật"; `container_updates.py` (đọc manifest, nghỉ 2 s, lùi khi bị 429)
+  chạy thứ Hai 09:00, chỉ báo.
+- **9.2 đợt 1**: ghim digest 7 image (dozzle, beszel, beszel-agent, docker-socket-proxy, homepage, syncthing, calibre-web-automated;
+  ha-fusion thêm tag). Kiểm `compose config -q` → `up -d --no-deps` → image ID không đổi → HTTP đạt.
+  **Còn:** audiobookshelf, ollama, crawl4ai (chạy bằng `docker run`), `tools-api` (build từ `python:3.11-slim`), các image database.
 
 ---
 
@@ -195,8 +214,8 @@ Hermes cập nhật bảng dưới đây sau mỗi việc, kèm commit và ngày
 
 | GĐ | Trạng thái | Ngày | Ghi chú |
 |---|---|---|---|
-| 8 | đang làm | 31/12/2026 | 8.2 runbook `RUNBOOK-DR.md` ✅, chủ nhà xác nhận 31/12 có bản ngoài server của bí mật 1–6; 8.1 chưa thử |
-| 9 | chưa bắt đầu | | |
+| 8 | 🟡 đang làm | 31/12/2026 | 8.2 runbook ✅ (bí mật 1–6 có bản ngoài server). 8.1 thử 08/12 và 31/12, cả 2 lần lệch ở bước bật lại container → đã sửa, **chờ thử lại** |
+| 9 | 🟡 đang làm | 08/12/2026 | 9.1, 9.1b, 9.3 xong; 9.2 đợt 1 xong (7 image), còn 3 container `docker run`, `tools-api`, image DB |
 | 10 | chưa bắt đầu | | |
 | 11 | chưa bắt đầu | | |
 | 12 | chưa bắt đầu | | |

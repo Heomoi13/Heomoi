@@ -108,6 +108,16 @@ case $cmd in
       journalctl -u "homelab-$arg.service" -n 80 --no-pager ;;
     *) die "logs seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill|ups-fsd|ups-restore" ;; esac ;;
   timers) systemctl list-timers 'homelab-*' --all --no-pager ;;
+  container)
+    # GĐ11.8: Hermes không còn socket Docker trực tiếp → start/stop/restart đi qua đây.
+    # Chỉ container có tên trong OPS_CONTAINERS (homelab.env). Không run/create/rm/exec/pull.
+    name=${3:-}
+    case $arg in start|stop|restart) ;; *) die "container start|stop|restart <tên>" ;; esac
+    [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "Tên container không hợp lệ."
+    [[ " ${OPS_CONTAINERS:-} " == *" $name "* ]] || die "Container '$name' không có trong OPS_CONTAINERS."
+    [[ -e /run/homelab-maintenance ]] && die "Đang bảo trì (/run/homelab-maintenance) — không đụng container."
+    logger -t homelab-ops "container $arg $name (bởi ${SUDO_USER:-?})"
+    docker "$arg" "$name" >/dev/null && docker ps -a --filter "name=^${name}\$" --format '{{.Names}}\t{{.Status}}' ;;
   ports)
     # Chỉ đọc. Không in biến môi trường hay cấu hình của dịch vụ.
     echo "== Cổng đang nghe: giao thức | địa chỉ:cổng | tiến trình"
@@ -132,6 +142,7 @@ Dùng: sudo /opt/homelab/bin/homelab-ops.sh <lệnh>
   ups-status | ups-dry-run
   logs <seed|backup-local|backup-mac|maintain|monitor-storage|nas-health|restore-drill|ups-fsd|ups-restore>
   timers | ports | gd5-precheck
+  container start|stop|restart <tên>   (chỉ tên trong OPS_CONTAINERS)
 EOF
     ;;
 esac

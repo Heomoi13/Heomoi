@@ -142,7 +142,10 @@ mac_mount_disk() {
 }
 
 mac_unmount_disk() {
-  ((MAC_MOUNTED_BY_US)) || return 0
+  # Mặc định gỡ cả khi ổ đã mount sẵn (macOS tự mount USB sau khi khởi động lại).
+  # MAC_UNMOUNT_ALWAYS=0 → chỉ gỡ khi chính script đã mount. Không dùng force: ổ đang bận thì để nguyên.
+  ((MAC_MOUNTED_BY_US || ${MAC_UNMOUNT_ALWAYS:-1})) || return 0
+  [[ -n ${MAC_BACKUP_VOLUME:-} ]] || return 0
   mac_ssh "/usr/sbin/diskutil unmount '$MAC_BACKUP_VOLUME'" >/dev/null \
     && log "Đã gỡ ổ backup trên Mac." || log "Cảnh báo: không gỡ được ổ backup trên Mac."
 }

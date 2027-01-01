@@ -327,6 +327,13 @@ upsc ups@localhost | grep -E 'ups.status|battery.charge|battery.runtime|ups.load
 - Vì NAS không nhận FSD, `nut-shutdown.sh fsd` có **bước 4: chờ NAS tắt hẳn** (ping mất 3 lần, tối đa 420 s) rồi mới tắt server,
   để UPS không cắt điện ổ cắm khi NAS đang tắt dở. Có điện lại trong lúc chờ mà NAS vẫn chạy → huỷ tắt, **khởi động lại server**.
 - Kiểm: bấm **Check connection** trong UGOS → thành công; trên server `upsc ups0@localhost ups.status` = `OL`.
+- **Từ UGOS 1.22.1.0022 (02/01/2027)** trang UPS có thêm ô **Identifier / Username / Password** (bắt buộc điền).
+  Đã điền: Identifier **`ups0`**, nối thành công, hiện "CPS VP1600ELCD · On mains power". Đọc trạng thái NUT không cần đăng nhập,
+  nên cách chạy như cũ (đọc `ups0`, tự tắt sau 5 phút chạy pin). Cập nhật UGOS xong phải kiểm lại trang này.
+- **Lỗi 02/01/2027 (thử mất điện lần 2): NAS không tự tắt.** Sau lần khởi động lại server 01/01, `upsd` lên trước khi có IP LAN,
+  bỏ qua `LISTEN 192.168.0.88` và chỉ nghe `127.0.0.1` → NAS không đọc được `ups0`. Sửa:
+  `systemd/nut-server.service.d/10-homelab-wait-lan-ip.conf` (chờ mạng và IP LAN, qua `bin/nut-wait-lan-ip.sh`) +
+  `monitor.sh storage` báo Telegram hằng giờ nếu `upsd` không nghe trên IP LAN. Kiểm nhanh: `ss -ltn '( sport = :3493 )'` phải có `192.168.0.88:3493`.
 
 **2.4 🤖 Kiểm tra không tắt thật:**
 

@@ -20,6 +20,8 @@ install -m 0644 "$SRC/config/logrotate-homelab" /etc/logrotate.d/homelab
 install -m 0644 "$SRC"/systemd/*.service "$SRC"/systemd/*.timer "$SRC"/systemd/*.path /etc/systemd/system/
 install -d /etc/systemd/system/docker.service.d
 install -m 0644 "$SRC/systemd/docker.service.d/10-homelab-remote-fs.conf" /etc/systemd/system/docker.service.d/
+install -d /etc/systemd/system/nut-server.service.d
+install -m 0644 "$SRC/systemd/nut-server.service.d/10-homelab-wait-lan-ip.conf" /etc/systemd/system/nut-server.service.d/
 systemctl daemon-reload
 
 echo "Đã cài vào /opt/homelab và /etc/systemd/system."

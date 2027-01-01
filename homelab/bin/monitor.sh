@@ -49,6 +49,21 @@ storage() {
     check_pct "ssd-space-${m//\//_}" "SSD server ($m)" "$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)"
   done
   # Ổ backup trên Mac M2 chỉ mount lúc backup → kiểm tra dung lượng nằm trong restic-backup.sh mac
+
+  # NUT: upsd phải nghe trên mọi IP LAN trong upsd.conf, nếu không NAS mất tín hiệu UPS và
+  # không tự tắt khi mất điện (lỗi 02/01/2027: sau reboot upsd chỉ nghe 127.0.0.1).
+  if [[ -r /etc/nut/upsd.conf ]]; then
+    local ip port missing=""
+    while read -r ip port; do
+      [[ $ip == 127.0.0.1 || $ip == ::1 ]] && continue
+      ss -Hltn "sport = :${port:-3493}" | awk '{print $4}' | grep -qxF "$ip:${port:-3493}" || missing+=" $ip:${port:-3493}"
+    done < <(awk '$1=="LISTEN" {print $2, $3}' /etc/nut/upsd.conf)
+    if [[ -n $missing ]]; then
+      alert nut-listen "upsd (NUT) KHÔNG nghe trên$missing — NAS sẽ không tự tắt khi mất điện. Sửa: systemctl restart nut-server"
+    else
+      clear_alert nut-listen "upsd (NUT) đã nghe lại trên IP LAN"
+    fi
+  fi
 }
 
 nas_health() {

@@ -157,7 +157,7 @@ Hỏng bước nào → sửa → thử lại. Server không tự lên → vào 
 |---|---|---|
 | 11.1 Rà job Hermes (khoảng 40 cron) | 🤖 đề xuất, 👤 duyệt | Bảng: job, mục đích, lần chạy gần nhất, có còn cần không. Tắt job thừa (không xoá ngay, để 2 tuần rồi mới xoá) |
 | 11.2 Bộ nhớ Hermes | 🤖 | Bộ nhớ chỉ giữ **quy tắc**. Ghi chú dài hạn chuyển sang skill hoặc file trong `~/.hermes/notes/` (600), bộ nhớ chỉ giữ dòng trỏ tới đó |
-| 11.3 Chẩn đoán giai đoạn 2 | ⛔ 👤 duyệt (khoảng 21/12) | Chỉ bật tự động nếu 2 tuần thủ công cho kết quả đúng và không có khẳng định nào thiếu bằng chứng |
+| 11.3 Chẩn đoán giai đoạn 2 | ✅ quyết 01/01/2027: **không bật** | Chỉ bật tự động nếu 2 tuần thủ công cho kết quả đúng và không có khẳng định nào thiếu bằng chứng. Đánh giá 01/01: chỉ 4 lần (07–08/12), 1 đúng, 3/4 có khẳng định sai lấy từ bộ nhớ cũ ("HA đã xoá"), bộ thu log cắt thiếu. Giữ `ops_diag.py` để gọi tay. Xét lại chỉ khi đã sửa bộ thu log + chặn khẳng định không có bằng chứng và có ≥ 8 lần chạy tay đúng |
 | 11.4 Scrub Btrfs bằng tay | 🤖 viết hướng dẫn, 👤 chạy | UGOS không tự scrub pool RAID1. **3 tháng một lần** chạy scrub (qua UGOS nếu có nút, hoặc SSH vào NAS), ghi kết quả. Hermes đặt lời nhắc |
 | 11.5 Sức khoẻ SSD server | 🤖 | Thêm vào tự kiểm tuần: % mòn (`smartctl` qua `homelab-ops.sh`), dung lượng còn trống. SSD đang giữ Postgres và HA |
 | 11.6 Dự báo dung lượng | 🤖 | Mỗi tháng: dung lượng NAS, HDD backup và Mac tăng bao nhiêu, ước còn bao lâu thì đầy |

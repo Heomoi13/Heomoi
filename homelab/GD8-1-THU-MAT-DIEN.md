@@ -27,7 +27,7 @@ Quy ước: 👤 chủ nhà làm, 🤖 Hermes làm (chỉ đọc), ⛔ cổng ch
 |---|---|
 | **Ổ backup USB 3TB** cắm nguồn vào đâu? Phải là ổ **"Battery"** của UPS, hoặc ổ tường. **Không được** là ổ "Surge only" của UPS | Ổ "Surge only" mất điện **ngay** khi rút UPS, lúc ổ còn đang mount. Lần rút cáp ngày 24/12 đã phải chạy `e2fsck` |
 | Modem/hộp NBN cắm vào đâu | Cắm ổ tường thì Internet vẫn còn qua Wi-Fi tới khi Deco tắt, nên tin Telegram vẫn tới. Nếu Deco cũng đã tắt thì xem tin qua 4G |
-| Mac mini **không** cắm UPS | Mac tiếp tục chạy, không bị ảnh hưởng |
+| Mac mini cắm vào đâu? | Lần thử 31/12, Mac **đã khởi động lại lúc 23:28**, tức là cũng mất điện. Chấp nhận được (Mac chỉ giữ bản backup thứ 3), nhưng macOS tự mount ổ USB Backup khi khởi động. Từ commit `6f9bef4`, backup Mac tự tháo ổ khi xong. Mac phải bật tuỳ chọn tự khởi động sau mất điện: `ssh mac-m2 'pmset -g \| grep autorestart'` ra `1` |
 
 ### 2.2 🤖 Kiểm phần mềm (chỉ đọc), gửi Hermes
 ```text
@@ -100,6 +100,7 @@ Ghi dòng thời gian thật + kết quả vào home-devices/EXECUTION-LOG.md, c
 - Immich trên điện thoại: ảnh hiện bình thường;
 - Apple Home: đèn và ổ cắm điều khiển được;
 - 1 camera có hình.
+- Mac: `ssh mac-m2 'sysctl -n kern.boottime; mount | grep -c /Volumes/Backup'`. Nếu Mac vừa khởi động lại thì ổ Backup có thể đang mount (`1`). Sáng hôm sau, sau backup 04:00, số này phải về `0`.
 
 ## 5. Đạt khi
 
@@ -109,5 +110,6 @@ Ghi dòng thời gian thật + kết quả vào home-devices/EXECUTION-LOG.md, c
 - [ ] (Đã đạt 08/12 và 31/12) Khi UPS cắt rồi có điện, server và NAS **tự bật**.
 - [ ] Đủ container như trước khi thử, `/srv/nas` và `/srv/backup` đều đã mount.
 - [ ] RAID `[UU]`, SMART không tăng, đêm đó backup restic chạy bình thường.
+- [ ] Sáng hôm sau: cả backup local và Mac đều đạt (báo cáo 07:30 im lặng), ổ Backup trên Mac đã được tháo.
 
 Đạt hết thì GĐ8 xong. Hỏng bước nào thì sửa, rồi thử lại vào một tối khác.

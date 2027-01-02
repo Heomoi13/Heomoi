@@ -16,31 +16,24 @@
 
 ## 2. Hiện trạng đã xác nhận (01–02/01/2027)
 
-- **HA** `ghcr.io/home-assistant/home-assistant:2026.11.2` và **Matter server** `python-matter-server:8.1.0`: chạy Docker trên homeserver, compose project `home-devices`, ghim `tag@digest`, cả hai `healthy`.
+- **HA** `2026.12.4` (nâng từ 2026.11.2 ngày 02/01/2027) và **Matter server** `python-matter-server:8.1.0`: compose project `home-devices`, ghim `tag@digest`. Hai bên cùng phiên bản giao thức Matter (11). Bản Python đã ngừng phát triển, cần chuyển sang `matterjs-server` ở một bước riêng.
 - **Camera**: go2rtc `1.9.14` (ghim) restream cục bộ. go2rtc là **nơi duy nhất** giữ mật khẩu camera; HA đọc camera qua go2rtc.
 - **Dashboard phụ**: container `ha-fusion`.
 - **Hermes** gọi HA API bằng token của user **không phải admin**, qua script `ha_api.py` (chỉ GET).
-- **Backup**: restic backup toàn bộ `/home/namdo` hằng đêm (gồm thư mục config HA). File SQLite đang chạy có thể không nhất quán trong bản backup, nên vẫn cần **backup của chính HA** (mục D6).
+- **Backup**: HA tự backup hằng đêm khoảng 05:00, hiện có 7 bản trong `config/backups`, nằm trong phạm vi restic.
 - **SSD server**: bộ ghi lịch sử (recorder) của HA là nguồn ghi lớn nhất, khoảng 1,2 GB/ngày. Hiện chưa đáng lo (SSD mới dùng 0,6% TBW), nhưng nên để ý khi thêm nhiều cảm biến.
 - **Thiết bị trong nhà** (kiểm kê 11/2026, chung): khoảng 9 camera Tapo + hub H500; khoảng 23 IoT (Tapo, Meross, BroadLink, Tuya, ESP32); loa và TV (Sonos, HomePod mini, Apple TV, Google Home, TV Hisense). Apple TV và HomePod mini làm home hub và Thread border router.
 - Mất điện: UPS tắt HA có thứ tự, rồi tự bật lại sau khi có điện (GĐ8).
 
-## 3. Chưa xác nhận: kiểm trước khi làm
+## 3. Kết quả kiểm kê (02/01/2027)
 
-Bước đầu tiên của dự án là Hermes **kiểm kê chỉ đọc** các điểm sau:
-
-- Đường dẫn config thật (`docker inspect homeassistant`, phần Mounts). Thiết kế cũ ghi `~/homeassistant/config`.
-- Danh sách integration đang có, số entity theo domain, số automation/script/scene.
-- HomeKit Bridge đã ghép đôi với Apple Home chưa; bridge nào, mode nào.
-- HA đã bật **Backup tự động** chưa (D6), giữ mấy bản, nằm ở đâu.
-- Lỗi và cảnh báo trong log HA 7 ngày qua (gom theo integration).
-- Cấu hình recorder (giữ bao nhiêu ngày, loại trừ entity nào).
-- Các mục D2.x nào đã làm, mục nào chưa.
-
-**Đã biết từ kiểm kê GĐ10.1 (02/01/2027)** (bảng chi tiết chỉ nằm trong notes của Hermes, quyền 600):
-- 213 entity, 41 `unavailable`. Nguyên nhân chính: **thiết bị đổi IP** mà HA vẫn gọi IP cũ (1 đèn Tapo, 2 loa SYMFONISK), cộng 1 ổ cắm dùng theo mùa đang rút điện và 1 thiết bị `dining_room_2` chưa rõ.
-- Đã đặt DHCP reservation theo **IP hiện tại** (GĐ10.4). **Việc đầu tiên của dự án HA:** sửa host của các tích hợp còn trỏ IP cũ (Reconfigure), rồi kiểm lại số entity `unavailable`.
-- go2rtc: 7 luồng camera đều lấy được hình. Trên LAN có 9 camera, nên cần xem 2 camera còn lại có cần đưa vào go2rtc/HA không.
+- Config: `~/home-devices/ha`. Không có custom component.
+- 197 entity trong database. 23 `unavailable`, đều đã rõ: 1 đèn hay tắt bằng công tắc tường, 1 ổ cắm chưa dùng.
+- 2 loa SYMFONISK là loa sau nên Sonos không cấp entity riêng. Đã xóa bản ghi cũ, không phải lỗi IP.
+- HomeKit: 1 bridge và 9 camera đã ghép đôi, 1 camera chưa ghép.
+- Recorder mặc định (10 ngày), database 74 MB. Automation, script, scene: 0.
+- D2: Sonos, TP-Link, camera đã có; BroadLink có vẻ đã có; Meross và Tuya chưa rõ.
+- **Còn chờ:** danh sách integration từ Hermes, 2 camera chưa có trong go2rtc, log qua đêm sau khi nâng.
 
 ## 4. Quy tắc bắt buộc
 
@@ -79,3 +72,5 @@ Những việc sau **không làm trong dự án HA**. Ghi vào ROADMAP hoặc h�
 - Ghi hình camera (Frigate → NAS): tuỳ chọn, cần quyết định riêng tư; server hiện yếu cho Frigate.
 - Định hướng 2027–28: tách HA sang thiết bị riêng (mini PC hoặc HA Green) để bớt phụ thuộc homeserver.
 - Thay thiết bị cloud-only dần bằng Matter hoặc thiết bị có API cục bộ khi hỏng.
+- Tích hợp TP-Link chỉ cho bật/tắt tính năng phát hiện người, không báo cho HA khi thấy người. Automation "thấy người → bật đèn" cần giải pháp khác.
+- Từ 2026.12, HA đưa được camera vào HomeKit Secure Video (cần iCloud+ và cảm biến chuyển động).

@@ -37,6 +37,11 @@ Bước đầu tiên của dự án là Hermes **kiểm kê chỉ đọc** các 
 - Cấu hình recorder (giữ bao nhiêu ngày, loại trừ entity nào).
 - Các mục D2.x nào đã làm, mục nào chưa.
 
+**Đã biết từ kiểm kê GĐ10.1 (02/01/2027)** (bảng chi tiết chỉ nằm trong notes của Hermes, quyền 600):
+- 213 entity, 41 `unavailable`. Nguyên nhân chính: **thiết bị đổi IP** mà HA vẫn gọi IP cũ (1 đèn Tapo, 2 loa SYMFONISK), cộng 1 ổ cắm dùng theo mùa đang rút điện và 1 thiết bị `dining_room_2` chưa rõ.
+- Đã đặt DHCP reservation theo **IP hiện tại** (GĐ10.4). **Việc đầu tiên của dự án HA:** sửa host của các tích hợp còn trỏ IP cũ (Reconfigure), rồi kiểm lại số entity `unavailable`.
+- go2rtc: 7 luồng camera đều lấy được hình. Trên LAN có 9 camera, nên cần xem 2 camera còn lại có cần đưa vào go2rtc/HA không.
+
 ## 4. Quy tắc bắt buộc
 
 1. **Không đọc hay in bí mật**: `.storage/`, `secrets.yaml`, `*.env`, `go2rtc.yaml`, token. Chỉ được nói tên file và số dòng.

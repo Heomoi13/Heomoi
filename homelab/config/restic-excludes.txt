@@ -1,0 +1,18 @@
+lost+found
+[#]snapshot
+.snapshot
+@eaDir
+[#]recycle
+.@__thumb
+[#]snapshots
+@snapshots
+@GMT-*
+.DS_Store
+._*
+.nas-homelab-sentinel
+# Tạo lại được: thư viện/môi trường của code, cache công cụ
+node_modules
+__pycache__
+.venv
+.npm
+.vscode-server

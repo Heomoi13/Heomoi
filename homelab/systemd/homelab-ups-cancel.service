@@ -1,0 +1,13 @@
+[Unit]
+Description=Homelab: huỷ lệnh cắt điện ổ cắm UPS còn chờ khi server khởi động
+After=nut-server.service nut-driver.target network-online.target
+Wants=nut-server.service network-online.target
+Before=homelab-ups-restore.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/homelab/bin/ups-cancel-pending.sh
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target
